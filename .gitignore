@@ -1,1 +1,35 @@
+# Node-RED dependencies (regenerated via `npm install`)
+node_modules/
+
+# Runtime and local state data (do not version control)
+.config.json
+.config.users.json
+.sessions.json
+context/
+
+# CRITICAL SECURITY: Never commit credentials files containing secrets
+*_cred.json
+flows_*_cred.json
+credentials.json
+
+# Local auto-backups and crash recoveries
 *.backup
+*.bak
+*.backup.json
+*json.backup
+
+# Logs and runtime diagnostic assets
+logs/
+*.log
+npm-debug.log*
+pids/
+*.pid
+*.seed
+
+# Environment Variables (if using custom environment nodes or .env configurations)
+.env
+
+# System / IDE footprints
+.DS_Store
+.vscode/
+.idea/
