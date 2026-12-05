@@ -2,7 +2,7 @@
     {
         "id": "d96316fa303e562c",
         "type": "tab",
-        "label": "Flow 1",
+        "label": "main-flow",
         "disabled": false,
         "info": "",
         "env": []
@@ -10,7 +10,7 @@
     {
         "id": "ad48681ad1f470df",
         "type": "ui-base",
-        "name": "My Dashboard",
+        "name": "Main Dashboard",
         "path": "/dashboard",
         "appIcon": "",
         "includeClientData": true,
@@ -47,65 +47,12 @@
         }
     },
     {
-        "id": "86d21423249c097a",
-        "type": "ui-page",
-        "name": "Page 1",
-        "ui": "ad48681ad1f470df",
-        "path": "/page1",
-        "icon": "home",
-        "layout": "grid",
-        "theme": "8360396082f90f8e",
-        "breakpoints": [
-            {
-                "name": "Default",
-                "px": 0,
-                "cols": 3
-            },
-            {
-                "name": "Tablet",
-                "px": 576,
-                "cols": 6
-            },
-            {
-                "name": "Small Desktop",
-                "px": 768,
-                "cols": 9
-            },
-            {
-                "name": "Desktop",
-                "px": 1024,
-                "cols": 12
-            }
-        ],
-        "tabs": [],
-        "order": 1,
-        "className": "",
-        "visible": true,
-        "disabled": "false"
-    },
-    {
-        "id": "85aa065674252083",
-        "type": "ui-group",
-        "name": "Group 1",
-        "page": "86d21423249c097a",
-        "width": 6,
-        "height": 1,
-        "order": 1,
-        "showTitle": true,
-        "className": "",
-        "visible": true,
-        "disabled": false,
-        "groupType": "default",
-        "keepLoaded": false,
-        "tab": ""
-    },
-    {
-        "id": "ff23370889b5c9b9",
+        "id": "9a9a02dda062b2de",
         "type": "mqtt-broker",
-        "name": "",
-        "broker": "broker.hivemq.com",
+        "name": "local_mosquitto",
+        "broker": "localhost",
         "port": 1883,
-        "clientid": "",
+        "clientid": "smart_subscriber",
         "autoConnect": true,
         "usetls": false,
         "protocolVersion": 4,
@@ -129,5 +76,803 @@
         "willMsg": {},
         "userProps": "",
         "sessionExpiry": ""
+    },
+    {
+        "id": "86d21423249c097a",
+        "type": "ui-page",
+        "name": "Trang chủ",
+        "ui": "ad48681ad1f470df",
+        "path": "/home",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "8360396082f90f8e",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "6"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 1,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "85aa065674252083",
+        "type": "ui-group",
+        "name": "Trạng thái",
+        "page": "86d21423249c097a",
+        "width": "6",
+        "height": "1",
+        "order": 2,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "dcea786c8c733937",
+        "type": "ui-group",
+        "name": "Điều khiển alert",
+        "page": "86d21423249c097a",
+        "width": "12",
+        "height": "1",
+        "order": 3,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "971c0c68a134ae7b",
+        "type": "ui-group",
+        "name": "Metrics",
+        "page": "86d21423249c097a",
+        "width": "6",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "3ec74875084c5066",
+        "type": "ui-page",
+        "name": "Biểu đồ",
+        "ui": "ad48681ad1f470df",
+        "path": "/chart",
+        "icon": "chart-areaspline-variant",
+        "layout": "grid",
+        "theme": "8360396082f90f8e",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "6"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 2,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "594770c65901db8b",
+        "type": "ui-group",
+        "name": "Lích sử biểu đồ",
+        "page": "3ec74875084c5066",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "a0e61ff99f8a6e2f",
+        "type": "mqtt in",
+        "z": "d96316fa303e562c",
+        "name": "get-telemetry",
+        "topic": "smartbin/telemetry/metrics",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "9a9a02dda062b2de",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 350,
+        "y": 360,
+        "wires": [
+            [
+                "423876af7e13ba2a",
+                "e3dca8718f725333",
+                "b60320968134600f",
+                "236e995d601ed2ba",
+                "9efe8527c299dd2a",
+                "4ee9346d10977842"
+            ]
+        ]
+    },
+    {
+        "id": "423876af7e13ba2a",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "parse-telemetry",
+        "func": "if (!msg.payload) {\n  return null;\n}\n\nconst writeApiKey = \"DXBW5KQCZE5SOT2J\";\n\nconst params = new URLSearchParams({\n  api_key: writeApiKey,\n  field1: msg.payload.temp ?? \"\",\n  field2: msg.payload.hum ?? \"\",\n  field3: msg.payload.fill ?? \"\",\n  field4: msg.payload.gas ?? \"\"\n});\n\nmsg.url = \"https://api.thingspeak.com/update?\" + params.toString();\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 660,
+        "y": 360,
+        "wires": [
+            [
+                "a7811ba7b64f5a19"
+            ]
+        ]
+    },
+    {
+        "id": "a7811ba7b64f5a19",
+        "type": "http request",
+        "z": "d96316fa303e562c",
+        "name": "update-telemetry-cloud",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 880,
+        "y": 360,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "f9d4b0794657e627",
+        "type": "mqtt in",
+        "z": "d96316fa303e562c",
+        "name": "",
+        "topic": "smartbin/telemetry/state",
+        "qos": "2",
+        "datatype": "auto-detect",
+        "broker": "9a9a02dda062b2de",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 460,
+        "y": 560,
+        "wires": [
+            [
+                "3de2e330864059a9"
+            ]
+        ]
+    },
+    {
+        "id": "024c4d5b9a524462",
+        "type": "ui-template",
+        "z": "d96316fa303e562c",
+        "group": "85aa065674252083",
+        "page": "",
+        "ui": "",
+        "name": "bin-state-panel",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div class=\"sb-wrap\">\n    <!-- Thanh trạng thái kết nối theo telemetry person / lid -->\n    <div class=\"sb-health-bar\" :class=\"{ 'is-online': isConnected, 'is-offline': !isConnected }\">\n      <div class=\"sb-health-left\">\n        <span class=\"sb-health-dot\"></span>\n        <span class=\"sb-health-title\">Kết nối thùng rác:</span>\n        <strong class=\"sb-health-status\">{{ isConnected ? 'Connected' : 'Not connected' }}</strong>\n      </div>\n    </div>\n\n    <!-- 2 thẻ trạng thái -->\n    <div class=\"sb-state-grid\">\n      <div class=\"sb-card\" :class=\"{ 'is-active': msg?.payload?.lid === true }\">\n        <div class=\"sb-meta\">\n          <div class=\"sb-label\">Nắp thùng</div>\n          <div class=\"sb-value\">\n            {{ msg?.payload?.lid === true ? 'ĐANG MỞ' : 'ĐANG ĐÓNG' }}\n          </div>\n        </div>\n        <div class=\"sb-badge\">\n          <span class=\"sb-dot\"></span>\n          <span>{{ msg?.payload?.lid === true ? 'OPEN' : 'CLOSED' }}</span>\n        </div>\n      </div>\n\n      <div class=\"sb-card\" :class=\"{ 'is-active': msg?.payload?.person === true }\">\n        <div class=\"sb-meta\">\n          <div class=\"sb-label\">Người ở gần</div>\n          <div class=\"sb-value\">\n            {{ msg?.payload?.person === true ? 'CÓ NGƯỜI' : 'KHÔNG CÓ' }}\n          </div>\n        </div>\n        <div class=\"sb-badge\">\n          <span class=\"sb-dot\"></span>\n          <span>{{ msg?.payload?.person === true ? 'DETECTED' : 'CLEAR' }}</span>\n        </div>\n      </div>\n    </div>\n\n    <!-- Khoảng trống bên dưới 2 trạng thái -->\n    <div class=\"sb-spacer\"></div>\n\n    <!-- Dòng 1: Nút mở nắp + cooldown -->\n    <div class=\"sb-action-row\">\n      <button\n        type=\"button\"\n        class=\"sb-open-btn\"\n        :class=\"{ 'is-counting': remainingSec > 0 }\"\n        @click=\"openLidFor10s\"\n      >\n        <span v-if=\"remainingSec > 0\">Đang giữ mở</span>\n        <span v-else>Mở nắp thùng</span>\n      </button>\n\n      <span v-if=\"remainingSec > 0\" class=\"sb-hint\">Tự đóng sau {{ remainingSec }}s</span>\n      <span v-else class=\"sb-hint\">Mở thủ công 10s</span>\n    </div>\n\n    <!-- Dòng 2: Title : Công tắc căn đều -->\n    <div class=\"sb-auto-row\">\n      <div class=\"sb-auto-title-wrap\">\n        <span class=\"sb-auto-title\">Tự động</span>\n      </div>\n\n      <button\n        type=\"button\"\n        class=\"sb-toggle\"\n        :class=\"{ 'is-on': autoLid, 'is-off': !autoLid }\"\n        role=\"switch\"\n        :aria-checked=\"autoLid\"\n        @click=\"toggleAutoLid\"\n      >\n        <span class=\"sb-toggle-knob\"></span>\n        <span class=\"sb-toggle-label\">{{ autoLid ? 'ON' : 'OFF' }}</span>\n      </button>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      remainingSec: 0,\n      timerId: null,\n      autoLid: true\n    };\n  },\n  computed: {\n    isConnected() {\n      return typeof this.msg?.connected === \"boolean\" ? this.msg.connected : true;\n    },\n    missedStateCount() {\n      return typeof this.msg?.missedStateCount === \"number\" ? this.msg.missedStateCount : 0;\n    }\n  },\n  beforeUnmount() {\n    this.clearTimer();\n  },\n  methods: {\n    clearTimer() {\n      if (this.timerId) {\n        clearInterval(this.timerId);\n        this.timerId = null;\n      }\n    },\n    openLidFor10s() {\n      this.clearTimer();\n      this.remainingSec = 10;\n\n      this.send({\n        topic: \"smartbin/cmd/lid\",\n        payload: \"OPEN\"\n      });\n\n      this.timerId = setInterval(() => {\n        if (this.remainingSec > 1) {\n          this.remainingSec -= 1;\n        } else {\n          this.remainingSec = 0;\n          this.clearTimer();\n        }\n      }, 1000);\n    },\n    toggleAutoLid() {\n      this.autoLid = !this.autoLid;\n      this.send({\n        topic: \"smartbin/cmd/lid\",\n        payload: this.autoLid ? \"AUTO_ON\" : \"AUTO_OFF\"\n      });\n    }\n  }\n};\n</script>\n\n<style scoped>\n  .sb-wrap {\n    display: flex;\n    flex-direction: column;\n    padding: 4px;\n    box-sizing: border-box;\n  }\n\n  .sb-health-bar {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n    padding: 8px 12px;\n    border-radius: 10px;\n    margin-bottom: 10px;\n    font-size: 12px;\n    border: 1px solid rgba(148, 163, 184, 0.3);\n    transition: all 0.2s ease;\n  }\n\n  .sb-health-bar.is-online {\n    background: rgba(34, 197, 94, 0.12);\n    border-color: rgba(34, 197, 94, 0.45);\n    color: #15803d;\n  }\n\n  .sb-health-bar.is-offline {\n    background: rgba(239, 68, 68, 0.14);\n    border-color: rgba(239, 68, 68, 0.5);\n    color: #b91c1c;\n  }\n\n  .sb-health-left {\n    display: flex;\n    align-items: center;\n    gap: 6px;\n  }\n\n  .sb-health-dot {\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: currentColor;\n  }\n\n  .sb-health-meta {\n    font-size: 11px;\n    font-weight: 600;\n    opacity: 0.85;\n  }\n\n  .sb-state-grid {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 12px;\n    box-sizing: border-box;\n  }\n\n  @media (max-width: 600px) {\n    .sb-state-grid {\n      grid-template-columns: 1fr;\n    }\n  }\n\n  .sb-card {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 14px 16px;\n    border-radius: 12px;\n    background: rgba(148, 163, 184, 0.08);\n    border: 1px solid rgba(148, 163, 184, 0.25);\n    transition: all 0.2s ease;\n  }\n\n  .sb-card.is-active {\n    background: rgba(34, 197, 94, 0.14);\n    border-color: rgba(34, 197, 94, 0.55);\n  }\n\n  .sb-meta {\n    display: flex;\n    flex-direction: column;\n    align-items: flex-start;\n    gap: 4px;\n    min-width: 0;\n  }\n\n  .sb-label {\n    font-size: 11px;\n    font-weight: 600;\n    letter-spacing: 0.06em;\n    text-transform: uppercase;\n    opacity: 0.7;\n    text-align: left;\n  }\n\n  .sb-value {\n    font-size: 20px;\n    font-weight: 700;\n    line-height: 1.2;\n    text-align: left;\n  }\n\n  .sb-badge {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 6px 10px;\n    border-radius: 999px;\n    font-size: 12px;\n    font-weight: 600;\n    white-space: nowrap;\n    background: rgba(148, 163, 184, 0.18);\n    color: #94a3b8;\n  }\n\n  .sb-card.is-active .sb-badge {\n    background: rgba(34, 197, 94, 0.22);\n    color: #16a34a;\n  }\n\n  .sb-dot {\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: currentColor;\n  }\n\n  .sb-spacer {\n    height: 30px;\n  }\n\n  .sb-action-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    padding: 0 2px;\n    margin-bottom: 12px;\n  }\n\n  .sb-open-btn {\n    padding: 9px 16px;\n    border-radius: 10px;\n    border: 1px solid hsla(277, 37%, 55%, 0.502);\n    background: hwb(295 87% 0% / 0.976);\n    color: hsl(292, 35%, 48%);\n    font-size: 13px;\n    font-weight: 700;\n    cursor: pointer;\n    transition: all 0.18s ease;\n  }\n\n  .sb-open-btn.is-counting {\n    background: rgba(59, 130, 246, 0.16);\n    border-color: rgba(59, 130, 246, 0.6);\n    color: #2563eb;\n  }\n\n  .sb-hint {\n    font-size: 12px;\n    font-weight: 600;\n    opacity: 0.78;\n  }\n\n  .sb-auto-row {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 12px;\n    padding: 10px 14px;\n    border-radius: 10px;\n    background: rgba(148, 163, 184, 0.06);\n    border: 1px solid rgba(148, 163, 184, 0.22);\n  }\n\n  .sb-auto-title-wrap {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    flex: 1;\n    min-width: 0;\n    font-size: 13px;\n    font-weight: 700;\n  }\n\n  .sb-auto-title {\n    text-align: left;\n  }\n\n  .sb-toggle {\n    display: inline-flex;\n    align-items: center;\n    gap: 8px;\n    padding: 5px 12px 5px 6px;\n    border-radius: 999px;\n    border: 1px solid rgba(148, 163, 184, 0.45);\n    font-size: 12px;\n    font-weight: 800;\n    cursor: pointer;\n    transition: all 0.2s ease;\n    flex-shrink: 0;\n  }\n\n  .sb-toggle.is-on {\n    background: rgba(34, 197, 94, 0.2);\n    border-color: rgba(34, 197, 94, 0.7);\n    color: #15803d;\n  }\n\n  .sb-toggle.is-off {\n    background: rgba(239, 68, 68, 0.14);\n    border-color: rgba(239, 68, 68, 0.45);\n    color: #b91c1c;\n  }\n\n  .sb-toggle-knob {\n    width: 16px;\n    height: 16px;\n    border-radius: 50%;\n    background: currentColor;\n    transition: transform 0.2s ease;\n  }\n\n  .sb-toggle.is-on .sb-toggle-knob {\n    transform: translateX(2px);\n  }\n\n  .sb-toggle.is-off .sb-toggle-knob {\n    transform: translateX(0);\n    opacity: 0.75;\n  }\n</style>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 860,
+        "y": 560,
+        "wires": [
+            [
+                "f206f6ce00cc94ba"
+            ]
+        ]
+    },
+    {
+        "id": "4ee9346d10977842",
+        "type": "ui-template",
+        "z": "d96316fa303e562c",
+        "group": "dcea786c8c733937",
+        "page": "",
+        "ui": "",
+        "name": "alert-configure-panel",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div class=\"al-panel\" :class=\"{ 'is-locked': !isConnected }\">\n    <!-- Thông báo trạng thái kết nối từ flow -->\n    <div v-if=\"!isConnected\" class=\"al-conn-banner\">\n      <span>Mất kết nối thùng rác</span>\n    </div>\n\n    <!-- Hàng 1: Công tắc Alert (ON/OFF) & Toggle tắt/mở chuông -->\n    <div class=\"al-header\">\n      <div class=\"al-title-group\">\n        <span class=\"al-title\">CÀI ĐẶT CẢNH BÁO</span>\n        <span class=\"al-sub\"></span>\n      </div>\n\n      <div class=\"al-right-status\">\n        <span class=\"al-alert-pill\" :class=\"{ 'is-alert': isAppliedAlert }\">\n          {{ appliedAlertEnabled ? (isAppliedAlert ? 'ALERT' : 'OK') : 'OFF' }}\n        </span>\n\n        <!-- Toggle Tắt/Mở chuông buzzer -->\n        <button\n          type=\"button\"\n          class=\"al-switch al-buzzer-btn\"\n          :class=\"{ 'is-buzzer-on': draftBuzzerEnabled }\"\n          :disabled=\"!isConnected\"\n          @click=\"toggleBuzzer\"\n        >\n          <span class=\"al-switch-thumb\"></span>\n          <span>Chuông: {{ draftBuzzerEnabled ? 'ON' : 'OFF' }}</span>\n        </button>\n\n        <!-- Toggle Alert chỉ có ON / OFF -->\n        <button\n          type=\"button\"\n          class=\"al-switch\"\n          :class=\"{ 'is-on': draftAlertEnabled }\"\n          :disabled=\"!isConnected\"\n          @click=\"toggleAlert\"\n        >\n          <span class=\"al-switch-thumb\"></span>\n          <span>Alert: {{ draftAlertEnabled ? 'ON' : 'OFF' }}</span>\n        </button>\n      </div>\n    </div>\n\n    <!-- Khi Alert nháp ở OFF: không cần chọn ngưỡng -->\n    <div v-if=\"!draftAlertEnabled\" class=\"al-disabled-box\">\n      <strong>OFF</strong>\n    </div>\n\n    <!-- Khi Alert nháp ở ON: chọn & chỉnh ngưỡng 4 thông số -->\n    <div v-else class=\"al-grid\">\n      <div\n        class=\"al-item\"\n        :class=\"{\n          'is-active': draftRules.fill.enabled,\n          'is-triggered': isRuleTriggered('fill', draftRules.fill)\n        }\"\n      >\n        <div class=\"al-item-top\">\n          <label class=\"al-check\">\n            <input\n              type=\"checkbox\"\n              v-model=\"draftRules.fill.enabled\"\n              :disabled=\"!isConnected\"\n            />\n            <span>Mức thùng đầy</span>\n          </label>\n          <span class=\"al-val\">{{ draftRules.fill.threshold }}%</span>\n        </div>\n        <div class=\"al-control\">\n          <input\n            type=\"range\"\n            min=\"20\"\n            max=\"100\"\n            step=\"5\"\n            v-model.number=\"draftRules.fill.threshold\"\n            :disabled=\"!isConnected || !draftRules.fill.enabled\"\n          />\n          <span class=\"al-current\">Hiện tại: {{ current.fill ?? '-' }}%</span>\n        </div>\n      </div>\n\n      <div\n        class=\"al-item\"\n        :class=\"{\n          'is-active': draftRules.gas.enabled,\n          'is-triggered': isRuleTriggered('gas', draftRules.gas)\n        }\"\n      >\n        <div class=\"al-item-top\">\n          <label class=\"al-check\">\n            <input\n              type=\"checkbox\"\n              v-model=\"draftRules.gas.enabled\"\n              :disabled=\"!isConnected\"\n            />\n            <span>Mức khí gas</span>\n          </label>\n          <span class=\"al-val\">{{ draftRules.gas.threshold }}</span>\n        </div>\n        <div class=\"al-control\">\n          <input\n            type=\"range\"\n            min=\"300\"\n            max=\"3500\"\n            step=\"100\"\n            v-model.number=\"draftRules.gas.threshold\"\n            :disabled=\"!isConnected || !draftRules.gas.enabled\"\n          />\n          <span class=\"al-current\">Hiện tại: {{ current.gas ?? '-' }}</span>\n        </div>\n      </div>\n\n      <div\n        class=\"al-item\"\n        :class=\"{\n          'is-active': draftRules.temp.enabled,\n          'is-triggered': isRuleTriggered('temp', draftRules.temp)\n        }\"\n      >\n        <div class=\"al-item-top\">\n          <label class=\"al-check\">\n            <input\n              type=\"checkbox\"\n              v-model=\"draftRules.temp.enabled\"\n              :disabled=\"!isConnected\"\n            />\n            <span>Nhiệt độ</span>\n          </label>\n          <span class=\"al-val\">{{ draftRules.temp.threshold }}°C</span>\n        </div>\n        <div class=\"al-control\">\n          <input\n            type=\"range\"\n            min=\"20\"\n            max=\"80\"\n            step=\"1\"\n            v-model.number=\"draftRules.temp.threshold\"\n            :disabled=\"!isConnected || !draftRules.temp.enabled\"\n          />\n          <span class=\"al-current\">Hiện tại: {{ current.temp ?? '-' }}°C</span>\n        </div>\n      </div>\n\n      <div\n        class=\"al-item\"\n        :class=\"{\n          'is-active': draftRules.hum.enabled,\n          'is-triggered': isRuleTriggered('hum', draftRules.hum)\n        }\"\n      >\n        <div class=\"al-item-top\">\n          <label class=\"al-check\">\n            <input\n              type=\"checkbox\"\n              v-model=\"draftRules.hum.enabled\"\n              :disabled=\"!isConnected\"\n            />\n            <span>Độ ẩm</span>\n          </label>\n          <span class=\"al-val\">{{ draftRules.hum.threshold }}%</span>\n        </div>\n        <div class=\"al-control\">\n          <input\n            type=\"range\"\n            min=\"30\"\n            max=\"100\"\n            step=\"1\"\n            v-model.number=\"draftRules.hum.threshold\"\n            :disabled=\"!isConnected || !draftRules.hum.enabled\"\n          />\n          <span class=\"al-current\">Hiện tại: {{ current.hum ?? '-' }}%</span>\n        </div>\n      </div>\n    </div>\n\n    <!-- Thanh Apply -->\n    <div class=\"al-action-bar\">\n      <div class=\"al-status-note\">\n        <span v-if=\"!isConnected\" class=\"al-locked-note\">Không có kết nối</span>\n        <span v-else-if=\"isDirty\" class=\"al-dirty\">Chưa xác nhận, nhấn Apply để áp dụng</span>\n        <span v-else-if=\"!appliedAlertEnabled\" class=\"al-ok-detail\">\n          Cảnh báo đang tắt\n        </span>\n        <span v-else-if=\"isAppliedAlert\" class=\"al-alert-detail\">\n          ALERT ({{ appliedTriggeredList.join(', ') }})\n        </span>\n        <span v-else class=\"al-ok-detail\">\n          Đang theo dõi {{ appliedActiveCount }}/4 thông số\n        </span>\n      </div>\n\n      <button\n        type=\"button\"\n        class=\"al-apply-btn\"\n        :class=\"{ 'has-changes': isConnected && isDirty, 'is-disabled': !isConnected }\"\n        :disabled=\"!isConnected\"\n        @click=\"applySettings\"\n      >\n        Apply\n      </button>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      draftAlertEnabled: true,\n      draftBuzzerEnabled: true,\n      draftRules: {\n        fill: { enabled: true, threshold: 80 },\n        gas: { enabled: true, threshold: 1800 },\n        temp: { enabled: false, threshold: 45 },\n        hum: { enabled: false, threshold: 85 }\n      },\n\n      appliedAlertEnabled: true,\n      appliedBuzzerEnabled: true,\n      appliedRules: {\n        fill: { enabled: true, threshold: 80 },\n        gas: { enabled: true, threshold: 1800 },\n        temp: { enabled: false, threshold: 45 },\n        hum: { enabled: false, threshold: 85 }\n      },\n\n      current: {\n        fill: null,\n        gas: null,\n        temp: null,\n        hum: null\n      }\n    };\n  },\n  computed: {\n    isConnected() {\n      return typeof this.msg?.connected === \"boolean\" ? this.msg.connected : false;\n    },\n    isDirty() {\n      return (\n        this.draftAlertEnabled !== this.appliedAlertEnabled ||\n        this.draftBuzzerEnabled !== this.appliedBuzzerEnabled ||\n        JSON.stringify(this.draftRules) !== JSON.stringify(this.appliedRules)\n      );\n    },\n    appliedActiveCount() {\n      return Object.values(this.appliedRules).filter((r) => r.enabled).length;\n    },\n    appliedTriggeredList() {\n      if (!this.appliedAlertEnabled) return [];\n      const list = [];\n      if (this.isRuleTriggered(\"fill\", this.appliedRules.fill)) {\n        list.push(`Thùng đầy (${this.current.fill}% >= ${this.appliedRules.fill.threshold}%)`);\n      }\n      if (this.isRuleTriggered(\"gas\", this.appliedRules.gas)) {\n        list.push(`Khí gas (${this.current.gas} >= ${this.appliedRules.gas.threshold})`);\n      }\n      if (this.isRuleTriggered(\"temp\", this.appliedRules.temp)) {\n        list.push(`Nhiệt độ (${this.current.temp}°C >= ${this.appliedRules.temp.threshold}°C)`);\n      }\n      if (this.isRuleTriggered(\"hum\", this.appliedRules.hum)) {\n        list.push(`Độ ẩm (${this.current.hum}% >= ${this.appliedRules.hum.threshold}%)`);\n      }\n      return list;\n    },\n    isAppliedAlert() {\n      return this.appliedAlertEnabled && this.appliedTriggeredList.length > 0;\n    }\n  },\n  watch: {\n    msg: {\n      deep: true,\n      handler(newMsg) {\n        if (!newMsg || typeof newMsg.payload !== \"object\" || newMsg.payload === null) return;\n        const p = newMsg.payload;\n\n        if (typeof p.fill === \"number\") this.current.fill = p.fill;\n        if (typeof p.gas === \"number\") this.current.gas = p.gas;\n        if (typeof p.temp === \"number\" && p.temp >= 0) this.current.temp = p.temp;\n        if (typeof p.hum === \"number\" && p.hum >= 0) this.current.hum = p.hum;\n      }\n    }\n  },\n  methods: {\n    toggleBuzzer() {\n      if (!this.isConnected) return;\n      this.draftBuzzerEnabled = !this.draftBuzzerEnabled;\n    },\n    toggleAlert() {\n      if (!this.isConnected) return;\n      this.draftAlertEnabled = !this.draftAlertEnabled;\n    },\n    isRuleTriggered(key, rule) {\n      const val = this.current[key];\n      if (!rule || !rule.enabled || typeof val !== \"number\" || Number.isNaN(val)) {\n        return false;\n      }\n      return val >= Number(rule.threshold);\n    },\n    applySettings() {\n      if (!this.isConnected) return;\n\n      this.appliedAlertEnabled = this.draftAlertEnabled;\n      this.appliedBuzzerEnabled = this.draftBuzzerEnabled;\n      this.appliedRules = {\n        fill: { ...this.draftRules.fill },\n        gas: { ...this.draftRules.gas },\n        temp: { ...this.draftRules.temp },\n        hum: { ...this.draftRules.hum }\n      };\n\n      const configPayload = {\n        alertEnabled: this.appliedAlertEnabled,\n        buzzerEnabled: this.appliedBuzzerEnabled,\n        rules: {\n          fill: { ...this.appliedRules.fill },\n          gas: { ...this.appliedRules.gas },\n          temp: { ...this.appliedRules.temp },\n          hum: { ...this.appliedRules.hum }\n        }\n      };\n\n      this.send({\n        topic: \"smartbin/cmd/alert_config\",\n        payload: JSON.stringify(configPayload),\n        config: configPayload,\n        alert: this.isAppliedAlert,\n        reasons: this.appliedTriggeredList\n      });\n    }\n  }\n};\n</script>\n\n<style scoped>\n  .al-panel {\n    display: flex;\n    flex-direction: column;\n    gap: 12px;\n    padding: 6px 4px;\n    box-sizing: border-box;\n    transition: opacity 0.2s ease;\n  }\n\n  .al-panel.is-locked {\n    opacity: 0.72;\n  }\n\n  .al-conn-banner {\n    padding: 8px 12px;\n    border-radius: 9px;\n    font-size: 12px;\n    font-weight: 700;\n    background: rgba(239, 68, 68, 0.14);\n    border: 1px solid rgba(239, 68, 68, 0.45);\n    color: #b91c1c;\n  }\n\n  .al-header {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    flex-wrap: wrap;\n  }\n\n  .al-title-group {\n    display: flex;\n    flex-direction: column;\n    gap: 2px;\n  }\n\n  .al-title {\n    font-size: 15px;\n    font-weight: 700;\n  }\n\n  .al-sub {\n    font-size: 12px;\n    opacity: 0.72;\n  }\n\n  .al-right-status {\n    display: flex;\n    align-items: center;\n    gap: 8px;\n    flex-wrap: wrap;\n  }\n\n  .al-alert-pill {\n    padding: 4px 10px;\n    border-radius: 999px;\n    font-size: 11px;\n    font-weight: 800;\n    letter-spacing: 0.04em;\n    background: rgba(34, 197, 94, 0.16);\n    color: #16a34a;\n  }\n\n  .al-alert-pill.is-alert {\n    background: rgba(239, 68, 68, 0.2);\n    color: #dc2626;\n  }\n\n  .al-switch {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    padding: 5px 11px;\n    border-radius: 999px;\n    border: 1px solid rgba(148, 163, 184, 0.4);\n    background: rgba(148, 163, 184, 0.14);\n    font-size: 12px;\n    font-weight: 700;\n    cursor: pointer;\n    transition: all 0.18s ease;\n  }\n\n  .al-switch:disabled {\n    cursor: not-allowed;\n    opacity: 0.55;\n  }\n\n  .al-switch.is-on {\n    background: rgba(34, 197, 94, 0.18);\n    border-color: rgba(34, 197, 94, 0.65);\n    color: #16a34a;\n  }\n\n  .al-switch.is-buzzer-on {\n    background: rgba(59, 130, 246, 0.16);\n    border-color: rgba(59, 130, 246, 0.6);\n    color: #2563eb;\n  }\n\n  .al-switch-thumb {\n    width: 8px;\n    height: 8px;\n    border-radius: 50%;\n    background: currentColor;\n  }\n\n  .al-disabled-box {\n    padding: 14px;\n    border-radius: 10px;\n    font-size: 13px;\n    background: rgba(148, 163, 184, 0.1);\n    border: 1px dashed rgba(148, 163, 184, 0.35);\n    opacity: 0.85;\n  }\n\n  .al-grid {\n    display: grid;\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n    gap: 10px;\n  }\n\n  @media (max-width: 600px) {\n    .al-grid {\n      grid-template-columns: 1fr;\n    }\n  }\n\n  .al-item {\n    display: flex;\n    flex-direction: column;\n    gap: 6px;\n    padding: 10px 12px;\n    border-radius: 10px;\n    border: 1px solid rgba(148, 163, 184, 0.28);\n    background: rgba(148, 163, 184, 0.06);\n    opacity: 0.65;\n    transition: all 0.18s ease;\n  }\n\n  .al-item.is-active {\n    opacity: 1;\n    background: rgba(59, 130, 246, 0.06);\n    border-color: rgba(59, 130, 246, 0.35);\n  }\n\n  .al-item.is-triggered {\n    opacity: 1;\n    background: rgba(239, 68, 68, 0.14);\n    border-color: #dc2626;\n  }\n\n  .al-item-top {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 8px;\n  }\n\n  .al-check {\n    display: inline-flex;\n    align-items: center;\n    gap: 6px;\n    font-size: 13px;\n    font-weight: 700;\n    cursor: pointer;\n  }\n\n  .al-check input:disabled {\n    cursor: not-allowed;\n  }\n\n  .al-val {\n    font-size: 13px;\n    font-weight: 800;\n    color: #2563eb;\n  }\n\n  .al-item.is-triggered .al-val {\n    color: #dc2626;\n  }\n\n  .al-control {\n    display: flex;\n    flex-direction: column;\n    gap: 4px;\n  }\n\n  .al-control input[type=\"range\"] {\n    width: 100%;\n    cursor: pointer;\n  }\n\n  .al-control input[type=\"range\"]:disabled {\n    cursor: not-allowed;\n  }\n\n  .al-current {\n    font-size: 11px;\n    opacity: 0.78;\n  }\n\n  .al-action-bar {\n    display: flex;\n    align-items: center;\n    justify-content: space-between;\n    gap: 10px;\n    padding-top: 4px;\n    flex-wrap: wrap;\n  }\n\n  .al-status-note {\n    font-size: 12px;\n    flex: 1 1 200px;\n  }\n\n  .al-locked-note {\n    font-weight: 700;\n    color: #b91c1c;\n  }\n\n  .al-dirty {\n    font-weight: 700;\n    color: #d97706;\n  }\n\n  .al-alert-detail {\n    color: #dc2626;\n  }\n\n  .al-ok-detail {\n    opacity: 0.78;\n  }\n\n  .al-apply-btn {\n    padding: 8px 18px;\n    border-radius: 9px;\n    border: 1px solid rgba(37, 99, 235, 0.45);\n    background: rgba(37, 99, 235, 0.14);\n    color: #2563eb;\n    font-size: 13px;\n    font-weight: 800;\n    cursor: pointer;\n    transition: all 0.16s ease;\n  }\n\n  .al-apply-btn.has-changes {\n    background: #2563eb;\n    border-color: #2563eb;\n    color: #ffffff;\n  }\n\n  .al-apply-btn.is-disabled,\n  .al-apply-btn:disabled {\n    background: rgba(148, 163, 184, 0.16);\n    border-color: rgba(148, 163, 184, 0.35);\n    color: #94a3b8;\n    cursor: not-allowed;\n    opacity: 0.7;\n  }\n</style>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 680,
+        "y": 420,
+        "wires": [
+            [
+                "fd669c812622dfc3"
+            ]
+        ]
+    },
+    {
+        "id": "0bd3264a4c8733ab",
+        "type": "mqtt out",
+        "z": "d96316fa303e562c",
+        "name": "set-alert",
+        "topic": "smartbin/cmd/alert_config",
+        "qos": "2",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9a9a02dda062b2de",
+        "x": 1040,
+        "y": 420,
+        "wires": []
+    },
+    {
+        "id": "fd669c812622dfc3",
+        "type": "switch",
+        "z": "d96316fa303e562c",
+        "name": "cmd-filter",
+        "property": "topic",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "smartbin/cmd/alert_config",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 880,
+        "y": 420,
+        "wires": [
+            [
+                "0bd3264a4c8733ab"
+            ]
+        ]
+    },
+    {
+        "id": "1fc6cc78402a241e",
+        "type": "mqtt out",
+        "z": "d96316fa303e562c",
+        "name": "set-lid",
+        "topic": "smartbin/cmd/lid",
+        "qos": "2",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9a9a02dda062b2de",
+        "x": 1190,
+        "y": 560,
+        "wires": []
+    },
+    {
+        "id": "f206f6ce00cc94ba",
+        "type": "switch",
+        "z": "d96316fa303e562c",
+        "name": "cmd-filter",
+        "property": "topic",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "eq",
+                "v": "smartbin/cmd/lid",
+                "vt": "str"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 1040,
+        "y": 560,
+        "wires": [
+            [
+                "1fc6cc78402a241e"
+            ]
+        ]
+    },
+    {
+        "id": "e3dca8718f725333",
+        "type": "ui-gauge",
+        "z": "d96316fa303e562c",
+        "name": "temp-level",
+        "group": "971c0c68a134ae7b",
+        "order": 3,
+        "value": "payload.temp",
+        "valueType": "msg",
+        "width": "3",
+        "height": "3",
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Nhiệt độ",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "℃",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "35",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "45",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "80",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 650,
+        "y": 240,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "b60320968134600f",
+        "type": "ui-gauge",
+        "z": "d96316fa303e562c",
+        "name": "humid-level",
+        "group": "971c0c68a134ae7b",
+        "order": 1,
+        "value": "payload.hum",
+        "valueType": "msg",
+        "width": "3",
+        "height": "3",
+        "gtype": "gauge-tank",
+        "gstyle": "needle",
+        "title": "Độ ẩm",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "units",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#86aefe",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "70",
+                "color": "#5587ec",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "85",
+                "color": "#9446c8",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 650,
+        "y": 300,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "236e995d601ed2ba",
+        "type": "ui-gauge",
+        "z": "d96316fa303e562c",
+        "name": "fill-level",
+        "group": "971c0c68a134ae7b",
+        "order": 2,
+        "value": "payload.fill",
+        "valueType": "msg",
+        "width": "3",
+        "height": "3",
+        "gtype": "gauge-tank",
+        "gstyle": "needle",
+        "title": "Độ đầy",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "units",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "60",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "80",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 640,
+        "y": 120,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "9efe8527c299dd2a",
+        "type": "ui-gauge",
+        "z": "d96316fa303e562c",
+        "name": "gas-level",
+        "group": "971c0c68a134ae7b",
+        "order": 4,
+        "value": "payload.gas",
+        "valueType": "msg",
+        "width": "3",
+        "height": "3",
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Khí Gas",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "ADC",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1000",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "1800",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "4950",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 640,
+        "y": 180,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "3de2e330864059a9",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "health-check",
+        "func": "const GLOBAL_KEY = \"smartbin_connected\";\nconst MISS_KEY = \"smartbin_state_miss\";\n\nlet miss = global.get(MISS_KEY);\n\nif (msg.health === \"HEALTH_TICK\") {\n  miss += 1;\n  global.set(MISS_KEY, miss);\n} else if (\n  msg.payload &&\n  (typeof msg.payload.lid === \"boolean\" || typeof msg.payload.person === \"boolean\")\n) {\n  miss = 0;\n  global.set(MISS_KEY, 0);\n}\n\nconst connected = miss < 3;\n\nglobal.set(GLOBAL_KEY, connected);\n\nmsg.connected = connected;\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 690,
+        "y": 560,
+        "wires": [
+            [
+                "024c4d5b9a524462"
+            ]
+        ]
+    },
+    {
+        "id": "c8cd92615cb58889",
+        "type": "inject",
+        "z": "d96316fa303e562c",
+        "name": "health-tick",
+        "props": [
+            {
+                "p": "health",
+                "v": "HEALTH_TICK",
+                "vt": "str"
+            }
+        ],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 490,
+        "y": 620,
+        "wires": [
+            [
+                "3de2e330864059a9"
+            ]
+        ]
+    },
+    {
+        "id": "abcfbdafafd764b7",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "function 2",
+        "func": "let isConnected = global.get(\"smartbin_connected\")\n\nif (!isConnected) {\n    msg.connected = false\n} else {\n    msg.connected = true\n}\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 340,
+        "y": 420,
+        "wires": [
+            [
+                "4ee9346d10977842",
+                "ee2dc580abe675fd"
+            ]
+        ]
+    },
+    {
+        "id": "66b151ed1866dd1f",
+        "type": "inject",
+        "z": "d96316fa303e562c",
+        "name": "connection-state-update",
+        "props": [],
+        "repeat": "5",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.1,
+        "topic": "",
+        "x": 110,
+        "y": 420,
+        "wires": [
+            [
+                "abcfbdafafd764b7"
+            ]
+        ]
+    },
+    {
+        "id": "ee2dc580abe675fd",
+        "type": "ui-template",
+        "z": "d96316fa303e562c",
+        "group": "594770c65901db8b",
+        "page": "",
+        "ui": "",
+        "name": "chart",
+        "order": 1,
+        "width": "0",
+        "height": "0",
+        "head": "",
+        "format": "<template>\n  <section class=\"mc-card\">\n    <!-- Header -->\n    <header class=\"mc-header\">\n      <div class=\"mc-heading\">\n        <div class=\"mc-heading-icon\" aria-hidden=\"true\">\n          <svg viewBox=\"0 0 24 24\" fill=\"none\">\n            <path d=\"M4 18V9m5 9V5m5 13v-7m5 7v-4\" />\n          </svg>\n        </div>\n\n        <div class=\"mc-heading-copy\">\n          <div class=\"mc-eyebrow\">SMART WASTE BIN · TELEMETRY</div>\n          <h2 class=\"mc-title\">{{ activeMeta.label }}</h2>\n          <p class=\"mc-subtitle\">{{ activeMeta.description }}</p>\n        </div>\n      </div>\n\n      <div\n        class=\"mc-conn-badge\"\n        :class=\"isConnected ? 'is-online' : 'is-offline'\"\n      >\n        <span class=\"mc-dot\"></span>\n        <span>{{ isConnected ? 'Đã kết nối' : 'Mất kết nối' }}</span>\n      </div>\n    </header>\n\n    <!-- Metric Switcher (4 metrics) -->\n    <div class=\"mc-switcher-wrap\">\n      <div class=\"mc-switcher\" role=\"tablist\" aria-label=\"Chọn thông số biểu đồ\">\n        <button\n          v-for=\"m in metricsList\"\n          :key=\"m.key\"\n          type=\"button\"\n          role=\"tab\"\n          :aria-selected=\"activeMetric === m.key\"\n          class=\"mc-tab-btn\"\n          :class=\"{ 'is-active': activeMetric === m.key }\"\n          @click=\"selectMetric(m.key)\"\n        >\n          <span class=\"mc-tab-dot\" :style=\"{ backgroundColor: m.color }\"></span>\n          <span class=\"mc-tab-name\">{{ m.shortLabel }}</span>\n          <span class=\"mc-tab-field\">{{ m.key }}</span>\n        </button>\n      </div>\n    </div>\n\n    <!-- Summary Block -->\n    <div\n      class=\"mc-summary\"\n      :style=\"{ backgroundColor: activeMeta.soft }\"\n    >\n      <div class=\"mc-primary\">\n        <div class=\"mc-label\">HIỆN TẠI · {{ activeMeta.shortLabel }}</div>\n        <div class=\"mc-value\" :style=\"{ color: activeMeta.color }\">\n          <template v-if=\"latestValue !== null\">\n            {{ formatNumber(latestValue) }}<span class=\"mc-unit\">{{ activeMeta.unit }}</span>\n          </template>\n          <span v-else class=\"mc-placeholder\">--</span>\n        </div>\n        <div class=\"mc-caption\">\n          <span class=\"mc-status-dot\" :class=\"statusToneClass\"></span>\n          <span>{{ statusText }}</span>\n        </div>\n      </div>\n\n      <div class=\"mc-divider\"></div>\n\n      <div class=\"mc-stats\">\n        <div class=\"mc-stat-box\">\n          <span class=\"mc-label\">TRUNG BÌNH</span>\n          <strong>{{ averageValue !== null ? formatNumber(averageValue) + activeMeta.unit : '--' }}</strong>\n        </div>\n        <div class=\"mc-stat-box\">\n          <span class=\"mc-label\">CAO NHẤT</span>\n          <strong>{{ maxValue !== null ? formatNumber(maxValue) + activeMeta.unit : '--' }}</strong>\n        </div>\n        <div class=\"mc-stat-box\">\n          <span class=\"mc-label\">SỐ BẢN GHI</span>\n          <strong>{{ currentPoints.length.toLocaleString('vi-VN') }}</strong>\n        </div>\n      </div>\n    </div>\n\n    <!-- Toolbar: Range + Apply -->\n    <div class=\"mc-toolbar\">\n      <div class=\"mc-toolbar-info\">\n        <span class=\"mc-toolbar-title\">Lịch sử {{ activeMeta.shortLabel }}</span>\n        <span class=\"mc-toolbar-meta\">\n          Khung áp dụng: <strong>{{ rangeLabel(appliedRange) }}</strong>\n        </span>\n      </div>\n\n      <div class=\"mc-controls\">\n        <select\n          v-model=\"draftRange\"\n          class=\"mc-select\"\n          :disabled=\"loading\"\n          aria-label=\"Khoảng thời gian\"\n        >\n          <option value=\"1h\">1 giờ qua</option>\n          <option value=\"6h\">6 giờ qua</option>\n          <option value=\"24h\">24 giờ qua</option>\n          <option value=\"7d\">7 ngày qua</option>\n        </select>\n\n        <button\n          type=\"button\"\n          class=\"mc-apply-btn\"\n          :class=\"{ 'has-pending': hasPendingChange }\"\n          :disabled=\"loading || !isConnected\"\n          @click=\"applyFetch\"\n        >\n          <span v-if=\"loading\" class=\"mc-spinner\"></span>\n          <span>{{ loading ? 'Đang tải...' : 'Áp dụng' }}</span>\n        </button>\n      </div>\n    </div>\n\n    <!-- Notices -->\n    <div v-if=\"!isConnected\" class=\"mc-notice is-warn\">\n      <span class=\"mc-notice-badge\">!</span>\n      <span>Mất kết nối thùng rác — khôi phục lại kết nối để áp dụng thay đổi.</span>\n    </div>\n\n    <div v-if=\"loading\" class=\"mc-loading\">\n      <span class=\"mc-pulse\"></span>\n      <span>Đang tải dữ liệu {{ activeMeta.shortLabel }}...</span>\n    </div>\n\n    <!-- Chart -->\n    <div v-if=\"currentPoints.length > 0\" ref=\"chartBox\" class=\"mc-chart-wrap\">\n      <div class=\"mc-chart-top\">\n        <div class=\"mc-legend\">\n          <span class=\"mc-legend-swatch\" :style=\"{ backgroundColor: activeMeta.color }\"></span>\n          <span>{{ activeMeta.label }}</span>\n        </div>\n        <div class=\"mc-scale-note\">\n          Trục Y: {{ formatNumber(yMin) }}{{ activeMeta.unit }} – {{ formatNumber(yMax) }}{{ activeMeta.unit }}\n        </div>\n      </div>\n\n      <svg\n        :viewBox=\"'0 0 ' + svgW + ' ' + svgH\"\n        :style=\"{ height: svgH + 'px' }\"\n        class=\"mc-svg\"\n        preserveAspectRatio=\"xMidYMid meet\"\n        role=\"img\"\n        :aria-label=\"activeMeta.label\"\n      >\n        <g v-for=\"(tick, idx) in yTicks\" :key=\"'y-' + idx\">\n          <line\n            :x1=\"padL\"\n            :y1=\"yPos(tick)\"\n            :x2=\"svgW - padR\"\n            :y2=\"yPos(tick)\"\n            class=\"mc-grid-line\"\n            :class=\"{ 'mc-grid-base': idx === 0 }\"\n          />\n          <text\n            :x=\"padL - 10\"\n            :y=\"yPos(tick) + 4\"\n            text-anchor=\"end\"\n            class=\"mc-axis-text\"\n          >{{ formatAxisTick(tick) }}</text>\n        </g>\n\n        <line\n          :x1=\"padL\"\n          :y1=\"plotBottom\"\n          :x2=\"svgW - padR\"\n          :y2=\"plotBottom\"\n          class=\"mc-axis-base\"\n        />\n\n        <path\n          v-if=\"areaPath\"\n          :d=\"areaPath\"\n          :fill=\"activeMeta.areaFill\"\n        />\n\n        <polyline\n          v-if=\"linePoints\"\n          fill=\"none\"\n          :points=\"linePoints\"\n          :stroke=\"activeMeta.color\"\n          class=\"mc-line\"\n        />\n\n        <g v-if=\"lastPoint\">\n          <circle\n            :cx=\"xPos(lastPoint.ts)\"\n            :cy=\"yPos(lastPoint.val)\"\n            r=\"7\"\n            :fill=\"activeMeta.glowFill\"\n          />\n          <circle\n            :cx=\"xPos(lastPoint.ts)\"\n            :cy=\"yPos(lastPoint.val)\"\n            r=\"4\"\n            :fill=\"activeMeta.color\"\n            class=\"mc-last-dot\"\n          >\n            <title>{{ formatTime(lastPoint.ts) }} — {{ formatNumber(lastPoint.val) }}{{ activeMeta.unit }}</title>\n          </circle>\n        </g>\n\n        <g v-for=\"(tick, idx) in xTicks\" :key=\"'x-' + idx\">\n          <line\n            :x1=\"tick.x\"\n            :y1=\"plotBottom\"\n            :x2=\"tick.x\"\n            :y2=\"plotBottom + 6\"\n            class=\"mc-tick-line\"\n          />\n          <text\n            :x=\"tick.x\"\n            :y=\"svgH - 8\"\n            :text-anchor=\"tick.anchor\"\n            class=\"mc-axis-text mc-x-label\"\n          >{{ formatTime(tick.ts) }}</text>\n        </g>\n      </svg>\n\n      <div class=\"mc-chart-bottom\">\n        <span>\n          Cập nhật gần nhất:\n          <strong>{{ lastPoint ? formatDateTime(lastPoint.ts) : '--' }}</strong>\n        </span>\n        <span>{{ currentPoints.length }} điểm hiển thị</span>\n      </div>\n    </div>\n\n    <!-- Empty state -->\n    <div v-else-if=\"!loading\" class=\"mc-empty\">\n      <strong>Chưa có dữ liệu cho {{ activeMeta.shortLabel }}</strong>\n      <p>Chọn khoảng thời gian và nhấn Áp dụng để tải lịch sử ({{ activeMeta.key }}).</p>\n    </div>\n  </section>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      activeMetric: \"fill\",\n      draftRange: \"6h\",\n      appliedRange: \"6h\",\n      appliedMetric: \"fill\",\n      loading: false,\n      maxPoints: 300,\n\n      metricsMap: {\n        fill: {\n          key: \"fill\",\n          shortLabel: \"Độ đầy\",\n          label: \"Mức thùng đầy\",\n          description: \"Theo dõi dung lượng rác bên trong thùng theo thời gian\",\n          unit: \"%\",\n          field: \"field3\",\n          color: \"#2563eb\",\n          soft: \"rgba(37, 99, 235, 0.06)\",\n          areaFill: \"rgba(37, 99, 235, 0.12)\",\n          glowFill: \"rgba(37, 99, 235, 0.20)\",\n          fixedMin: 0,\n          fixedMax: 100\n        },\n        temp: {\n          key: \"temp\",\n          shortLabel: \"Nhiệt độ\",\n          label: \"Nhiệt độ môi trường\",\n          description: \"Giám sát biến thiên nhiệt độ trong khu vực thùng rác\",\n          unit: \"°C\",\n          field: \"field1\",\n          color: \"#ea580c\",\n          soft: \"rgba(234, 88, 12, 0.06)\",\n          areaFill: \"rgba(234, 88, 12, 0.12)\",\n          glowFill: \"rgba(234, 88, 12, 0.20)\",\n          fixedMin: null,\n          fixedMax: null\n        },\n        hum: {\n          key: \"hum\",\n          shortLabel: \"Độ ẩm\",\n          label: \"Độ ẩm không khí\",\n          description: \"Theo dõi mức độ ẩm xung quanh thùng chứa\",\n          unit: \"%\",\n          field: \"field2\",\n          color: \"#0284c7\",\n          soft: \"rgba(2, 132, 199, 0.06)\",\n          areaFill: \"rgba(2, 132, 199, 0.12)\",\n          glowFill: \"rgba(2, 132, 199, 0.20)\",\n          fixedMin: 0,\n          fixedMax: 100\n        },\n        gas: {\n          key: \"gas\",\n          shortLabel: \"Khí gas\",\n          label: \"Nồng độ khí gas (ADC)\",\n          description: \"Giám sát tín hiệu cảm biến khí gas theo thời gian thực và lịch sử\",\n          unit: \"\",\n          field: \"field4\",\n          color: \"#7c3aed\",\n          soft: \"rgba(124, 58, 237, 0.06)\",\n          areaFill: \"rgba(124, 58, 237, 0.12)\",\n          glowFill: \"rgba(124, 58, 237, 0.20)\",\n          fixedMin: null,\n          fixedMax: null\n        }\n      },\n\n      seriesByMetric: {\n        fill: [],\n        temp: [],\n        hum: [],\n        gas: []\n      },\n\n      svgW: 760,\n      svgH: 240,\n      padL: 54,\n      padR: 20,\n      padT: 16,\n      padB: 40,\n      resizeObserver: null\n    };\n  },\n\n  computed: {\n    metricsList() {\n      return [\n        this.metricsMap.fill,\n        this.metricsMap.temp,\n        this.metricsMap.hum,\n        this.metricsMap.gas\n      ];\n    },\n\n    activeMeta() {\n      return this.metricsMap[this.activeMetric] || this.metricsMap.fill;\n    },\n\n    isConnected() {\n      return typeof this.msg?.connected === \"boolean\"\n        ? this.msg.connected\n        : true;\n    },\n\n    currentPoints() {\n      return this.seriesByMetric[this.activeMetric] || [];\n    },\n\n    hasPendingChange() {\n      return (\n        this.draftRange !== this.appliedRange ||\n        this.activeMetric !== this.appliedMetric\n      );\n    },\n\n    latestValue() {\n      if (!this.currentPoints.length) return null;\n      return this.currentPoints[this.currentPoints.length - 1].val;\n    },\n\n    lastPoint() {\n      if (!this.currentPoints.length) return null;\n      return this.currentPoints[this.currentPoints.length - 1];\n    },\n\n    averageValue() {\n      if (!this.currentPoints.length) return null;\n      const sum = this.currentPoints.reduce((acc, p) => acc + p.val, 0);\n      return sum / this.currentPoints.length;\n    },\n\n    maxValue() {\n      if (!this.currentPoints.length) return null;\n      return Math.max(...this.currentPoints.map((p) => p.val));\n    },\n\n    statusText() {\n      if (this.latestValue === null) return \"Chưa có dữ liệu\";\n      if (this.activeMetric === \"fill\") {\n        if (this.latestValue >= 80) return \"Sắp đầy — cần thu gom\";\n        if (this.latestValue >= 50) return \"Đang sử dụng\";\n        return \"Dung lượng còn nhiều\";\n      }\n      if (this.activeMetric === \"gas\") {\n        if (this.latestValue >= 1800) return \"Ngưỡng khí gas cao\";\n        return \"Mức khí gas ổn định\";\n      }\n      return \"Đang cập nhật giá trị\";\n    },\n\n    statusToneClass() {\n      if (this.latestValue === null) return \"tone-muted\";\n      if (this.activeMetric === \"fill\" && this.latestValue >= 80) return \"tone-danger\";\n      if (this.activeMetric === \"gas\" && this.latestValue >= 1800) return \"tone-danger\";\n      return \"tone-ok\";\n    },\n\n    yBounds() {\n      const meta = this.activeMeta;\n      if (typeof meta.fixedMin === \"number\" && typeof meta.fixedMax === \"number\") {\n        return { min: meta.fixedMin, max: meta.fixedMax };\n      }\n      if (!this.currentPoints.length) {\n        return this.activeMetric === \"gas\"\n          ? { min: 0, max: 2000 }\n          : { min: 0, max: 50 };\n      }\n\n      const vals = this.currentPoints.map((p) => p.val);\n      let minV = Math.min(...vals);\n      let maxV = Math.max(...vals);\n\n      if (minV === maxV) {\n        const pad = Math.max(5, Math.abs(minV) * 0.15);\n        minV = Math.max(0, minV - pad);\n        maxV = maxV + pad;\n      } else {\n        const span = maxV - minV;\n        const pad = span * 0.12;\n        minV = this.activeMetric === \"gas\" ? Math.max(0, minV - pad) : minV - pad;\n        maxV = maxV + pad;\n      }\n\n      return {\n        min: Math.floor(minV),\n        max: Math.ceil(maxV)\n      };\n    },\n\n    yMin() {\n      return this.yBounds.min;\n    },\n\n    yMax() {\n      return this.yBounds.max;\n    },\n\n    yTicks() {\n      const steps = 4;\n      const span = this.yMax - this.yMin || 1;\n      const arr = [];\n      for (let i = 0; i <= steps; i++) {\n        arr.push(this.yMin + (span * i) / steps);\n      }\n      return arr;\n    },\n\n    minTs() {\n      return this.currentPoints.length ? this.currentPoints[0].ts : Date.now();\n    },\n\n    maxTs() {\n      return this.currentPoints.length\n        ? this.currentPoints[this.currentPoints.length - 1].ts\n        : Date.now();\n    },\n\n    midTs() {\n      return Math.round((this.minTs + this.maxTs) / 2);\n    },\n\n    plotBottom() {\n      return this.svgH - this.padB;\n    },\n\n    xTicks() {\n      if (!this.currentPoints.length) return [];\n      if (this.minTs === this.maxTs) {\n        return [{ ts: this.minTs, x: this.xPos(this.minTs), anchor: \"middle\" }];\n      }\n      if (this.svgW < 360) {\n        return [\n          { ts: this.minTs, x: this.xPos(this.minTs), anchor: \"start\" },\n          { ts: this.maxTs, x: this.xPos(this.maxTs), anchor: \"end\" }\n        ];\n      }\n      return [\n        { ts: this.minTs, x: this.xPos(this.minTs), anchor: \"start\" },\n        { ts: this.midTs, x: this.xPos(this.midTs), anchor: \"middle\" },\n        { ts: this.maxTs, x: this.xPos(this.maxTs), anchor: \"end\" }\n      ];\n    },\n\n    linePoints() {\n      return this.currentPoints\n        .map((p) => this.xPos(p.ts).toFixed(1) + \",\" + this.yPos(p.val).toFixed(1))\n        .join(\" \");\n    },\n\n    areaPath() {\n      if (!this.currentPoints.length) return \"\";\n      const firstX = this.xPos(this.currentPoints[0].ts).toFixed(1);\n      const lastX = this.xPos(this.currentPoints[this.currentPoints.length - 1].ts).toFixed(1);\n      const baseY = this.plotBottom.toFixed(1);\n      const segs = this.currentPoints\n        .map((p) => \"L \" + this.xPos(p.ts).toFixed(1) + \" \" + this.yPos(p.val).toFixed(1))\n        .join(\" \");\n      return \"M \" + firstX + \" \" + baseY + \" \" + segs + \" L \" + lastX + \" \" + baseY + \" Z\";\n    }\n  },\n\n  watch: {\n    msg: {\n      deep: true,\n      handler(newMsg) {\n        if (!newMsg) return;\n\n        // 1. Dữ liệu lịch sử trả về qua msg\n        if (newMsg.chartMode === \"history\" && Array.isArray(newMsg.payload)) {\n          const metricKey =\n            newMsg.metric && this.metricsMap[newMsg.metric]\n              ? newMsg.metric\n              : this.appliedMetric;\n\n          const clean = newMsg.payload\n            .filter(\n              (item) =>\n                item &&\n                typeof item.ts === \"number\" &&\n                Number.isFinite(item.ts) &&\n                typeof item.val === \"number\" &&\n                Number.isFinite(item.val)\n            )\n            .map((item) => ({ ts: item.ts, val: item.val }))\n            .sort((a, b) => a.ts - b.ts);\n\n          this.seriesByMetric[metricKey] = this.dedupeAndTrim(clean);\n          this.loading = false;\n          this.$nextTick(() => this.setupObserver());\n          return;\n        }\n\n        // 2. Dữ liệu real-time truyền qua msg.payload\n        const p = newMsg.payload;\n        if (p && typeof p === \"object\") {\n          const ts =\n            typeof p.ts === \"number\" && Number.isFinite(p.ts)\n              ? p.ts\n              : Date.now();\n\n          let updated = false;\n          const keys = [\"fill\", \"temp\", \"hum\", \"gas\"];\n          for (let i = 0; i < keys.length; i++) {\n            const key = keys[i];\n            const rawVal = p[key] !== undefined ? p[key] : (newMsg.metric === key ? p.val : undefined);\n            if (typeof rawVal === \"number\" && Number.isFinite(rawVal)) {\n              const prev = this.seriesByMetric[key] || [];\n              this.seriesByMetric[key] = this.dedupeAndTrim(prev.concat([{ ts: ts, val: rawVal }]));\n              updated = true;\n            }\n          }\n\n          if (updated) {\n            this.$nextTick(() => this.setupObserver());\n          }\n        }\n      }\n    }\n  },\n\n  mounted() {\n    this.setupObserver();\n    window.addEventListener(\"resize\", this.syncChartWidth);\n  },\n\n  beforeUnmount() {\n    window.removeEventListener(\"resize\", this.syncChartWidth);\n    if (this.resizeObserver) {\n      this.resizeObserver.disconnect();\n      this.resizeObserver = null;\n    }\n  },\n\n  methods: {\n    selectMetric(metricKey) {\n      if (!this.metricsMap[metricKey]) return;\n      this.activeMetric = metricKey;\n      this.$nextTick(() => this.setupObserver());\n    },\n\n    setupObserver() {\n      const el = this.$refs.chartBox;\n      if (!el) return;\n      this.syncChartWidth();\n\n      if (typeof ResizeObserver !== \"undefined\" && !this.resizeObserver) {\n        this.resizeObserver = new ResizeObserver(() => {\n          this.syncChartWidth();\n        });\n        this.resizeObserver.observe(el);\n      }\n    },\n\n    syncChartWidth() {\n      const el = this.$refs.chartBox;\n      if (!el) return;\n      const style = window.getComputedStyle(el);\n      const padX =\n        (parseFloat(style.paddingLeft) || 0) +\n        (parseFloat(style.paddingRight) || 0);\n      const innerW = Math.floor(el.clientWidth - padX);\n      if (innerW >= 240) {\n        this.svgW = innerW;\n      }\n    },\n\n    rangeLabel(r) {\n      const map = {\n        \"1h\": \"1 giờ qua\",\n        \"6h\": \"6 giờ qua\",\n        \"24h\": \"24 giờ qua\",\n        \"7d\": \"7 ngày qua\"\n      };\n      return map[r] || \"6 giờ qua\";\n    },\n\n    getRangeBounds(range) {\n      const now = new Date();\n      const end = now.toISOString();\n      const msMap = {\n        \"1h\": 1 * 60 * 60 * 1000,\n        \"6h\": 6 * 60 * 60 * 1000,\n        \"24h\": 24 * 60 * 60 * 1000,\n        \"7d\": 7 * 24 * 60 * 60 * 1000\n      };\n      const span = msMap[range] || msMap[\"6h\"];\n      const start = new Date(now.getTime() - span).toISOString();\n      return { start: start, end: end };\n    },\n\n    applyFetch() {\n      if (this.loading || !this.isConnected) return;\n\n      this.loading = true;\n      this.appliedRange = this.draftRange;\n      this.appliedMetric = this.activeMetric;\n\n      const meta = this.activeMeta;\n      const bounds = this.getRangeBounds(this.appliedRange);\n\n      this.send({\n        setChart: true,\n        payload: {\n          metric: meta.key,\n          field: meta.field,\n          range: this.appliedRange,\n          start: bounds.start,\n          end: bounds.end\n        }\n      });\n    },\n\n    dedupeAndTrim(arr) {\n      const sorted = arr.slice().sort((a, b) => a.ts - b.ts);\n      const map = new Map();\n      for (let i = 0; i < sorted.length; i++) {\n        const item = sorted[i];\n        const key = Math.round(item.ts / 1000);\n        map.set(key, item);\n      }\n      const deduped = Array.from(map.values());\n      return deduped.length > this.maxPoints\n        ? deduped.slice(deduped.length - this.maxPoints)\n        : deduped;\n    },\n\n    xPos(ts) {\n      const plotW = this.svgW - this.padL - this.padR;\n      if (this.maxTs === this.minTs) return this.padL + plotW / 2;\n      return this.padL + ((ts - this.minTs) / (this.maxTs - this.minTs)) * plotW;\n    },\n\n    yPos(val) {\n      const plotH = this.svgH - this.padT - this.padB;\n      const span = this.yMax - this.yMin || 1;\n      const ratio = (val - this.yMin) / span;\n      const clamped = Math.max(0, Math.min(1, ratio));\n      return this.padT + (1 - clamped) * plotH;\n    },\n\n    formatNumber(n) {\n      if (typeof n !== \"number\" || !Number.isFinite(n)) return \"--\";\n      return Number.isInteger(n) ? String(n) : n.toFixed(1);\n    },\n\n    formatAxisTick(v) {\n      const base = this.formatNumber(v);\n      return this.activeMetric === \"fill\" || this.activeMetric === \"hum\"\n        ? base + \"%\"\n        : base;\n    },\n\n    formatTime(ts) {\n      if (!ts) return \"\";\n      const d = new Date(ts);\n      const hh = String(d.getHours()).padStart(2, \"0\");\n      const mm = String(d.getMinutes()).padStart(2, \"0\");\n      if (this.appliedRange === \"7d\") {\n        const dd = String(d.getDate()).padStart(2, \"0\");\n        const mo = String(d.getMonth() + 1).padStart(2, \"0\");\n        return dd + \"/\" + mo + \" \" + hh + \":\" + mm;\n      }\n      if (this.appliedRange === \"24h\") {\n        const dd = String(d.getDate()).padStart(2, \"0\");\n        const mo = String(d.getMonth() + 1).padStart(2, \"0\");\n        return hh + \":\" + mm + \" \" + dd + \"/\" + mo;\n      }\n      return hh + \":\" + mm;\n    },\n\n    formatDateTime(ts) {\n      if (!ts) return \"--\";\n      return new Date(ts).toLocaleString(\"vi-VN\", {\n        day: \"2-digit\",\n        month: \"2-digit\",\n        year: \"numeric\",\n        hour: \"2-digit\",\n        minute: \"2-digit\"\n      });\n    }\n  }\n};\n</script>\n\n<style scoped>\n.mc-card {\n  --mc-border: rgba(148, 163, 184, 0.22);\n  --mc-muted: rgba(100, 116, 139, 0.88);\n  --mc-surface: rgb(var(--v-theme-surface, 255, 255, 255));\n  --mc-text: rgb(var(--v-theme-on-surface, 15, 23, 42));\n  --mc-font: \"Inter\", \"Segoe UI\", system-ui, -apple-system, Roboto, sans-serif;\n\n  display: flex;\n  flex-direction: column;\n  gap: 30px;\n  width: 100%;\n  max-width: 100%;\n  min-width: 0;\n  padding: 18px 20px;\n  border: 1px solid var(--mc-border);\n  border-radius: 16px;\n  background: var(--mc-surface);\n  color: var(--mc-text);\n  font-family: var(--mc-font);\n  box-sizing: border-box;\n  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.045);\n}\n\n.mc-header {\n  display: flex;\n  align-items: flex-start;\n  justify-content: space-between;\n  gap: 14px;\n}\n\n.mc-heading {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-width: 0;\n}\n\n.mc-heading-icon {\n  display: grid;\n  place-items: center;\n  flex: 0 0 40px;\n  width: 40px;\n  height: 40px;\n  border-radius: 12px;\n  color: #2563eb;\n  background: rgba(37, 99, 235, 0.10);\n}\n\n.mc-heading-icon svg {\n  width: 20px;\n  height: 20px;\n  stroke: currentColor;\n  stroke-width: 2;\n  stroke-linecap: round;\n}\n\n.mc-heading-copy {\n  min-width: 0;\n}\n\n.mc-eyebrow {\n  font-size: 10px;\n  font-weight: 800;\n  letter-spacing: 0.12em;\n  text-transform: uppercase;\n  color: var(--mc-muted);\n  margin-bottom: 2px;\n}\n\n.mc-title {\n  margin: 0;\n  font-size: 18px;\n  line-height: 1.25;\n  font-weight: 800;\n  letter-spacing: -0.015em;\n}\n\n.mc-subtitle {\n  margin: 2px 0 0;\n  font-size: 12px;\n  line-height: 1.4;\n  color: var(--mc-muted);\n}\n\n.mc-conn-badge {\n  display: inline-flex;\n  align-items: center;\n  gap: 6px;\n  flex: 0 0 auto;\n  padding: 6px 11px;\n  border-radius: 999px;\n  font-size: 11px;\n  font-weight: 700;\n  white-space: nowrap;\n}\n\n.mc-conn-badge.is-online {\n  color: #15803d;\n  background: rgba(34, 197, 94, 0.10);\n  border: 1px solid rgba(34, 197, 94, 0.22);\n}\n\n.mc-conn-badge.is-offline {\n  color: #b91c1c;\n  background: rgba(239, 68, 68, 0.10);\n  border: 1px solid rgba(239, 68, 68, 0.22);\n}\n\n.mc-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: currentColor;\n}\n\n/* Metric Switcher */\n.mc-switcher-wrap {\n  width: 100%;\n  overflow-x: auto;\n}\n\n.mc-switcher {\n  display: grid;\n  grid-template-columns: repeat(4, minmax(125px, 1fr));\n  gap: 8px;\n}\n\n@media (max-width: 680px) {\n  .mc-switcher {\n    grid-template-columns: repeat(2, minmax(0, 1fr));\n  }\n}\n\n.mc-tab-btn {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px;\n  padding: 9px 12px;\n  border: 1px solid var(--mc-border);\n  border-radius: 11px;\n  background: rgba(148, 163, 184, 0.05);\n  color: var(--mc-text);\n  font-family: inherit;\n  font-size: 12px;\n  font-weight: 700;\n  cursor: pointer;\n  transition: all 0.16s ease;\n}\n\n.mc-tab-btn:hover {\n  background: rgba(148, 163, 184, 0.11);\n}\n\n.mc-tab-btn.is-active {\n  border-color: #2563eb;\n  background: rgba(37, 99, 235, 0.08);\n  box-shadow: inset 0 0 0 1px #2563eb;\n}\n\n.mc-tab-dot {\n  width: 8px;\n  height: 8px;\n  border-radius: 50%;\n  flex: 0 0 8px;\n}\n\n.mc-tab-name {\n  flex: 1;\n  text-align: left;\n  font-weight: 750;\n}\n\n.mc-tab-field {\n  font-size: 10px;\n  font-weight: 700;\n  color: var(--mc-muted);\n  padding: 2px 6px;\n  border-radius: 6px;\n  background: rgba(148, 163, 184, 0.14);\n}\n\n/* Summary */\n.mc-summary {\n  display: flex;\n  align-items: center;\n  gap: 22px;\n  padding: 14px 18px;\n  border: 1px solid var(--mc-border);\n  border-radius: 14px;\n}\n\n.mc-primary {\n  min-width: 145px;\n}\n\n.mc-label {\n  font-size: 10px;\n  font-weight: 800;\n  letter-spacing: 0.08em;\n  text-transform: uppercase;\n  color: var(--mc-muted);\n}\n\n.mc-value {\n  margin: 3px 0 2px;\n  font-size: 34px;\n  line-height: 1.1;\n  font-weight: 850;\n  letter-spacing: -0.03em;\n  font-variant-numeric: tabular-nums;\n}\n\n.mc-unit {\n  margin-left: 2px;\n  font-size: 18px;\n  font-weight: 700;\n}\n\n.mc-placeholder {\n  color: var(--mc-muted);\n}\n\n.mc-caption {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  font-size: 11px;\n  font-weight: 600;\n  color: var(--mc-muted);\n}\n\n.mc-status-dot {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n}\n\n.tone-ok { background: #16a34a; }\n.tone-danger { background: #dc2626; }\n.tone-muted { background: #94a3b8; }\n\n.mc-divider {\n  width: 1px;\n  align-self: stretch;\n  background: var(--mc-border);\n}\n\n.mc-stats {\n  display: grid;\n  grid-template-columns: repeat(3, minmax(75px, 1fr));\n  flex: 1;\n  gap: 16px;\n}\n\n.mc-stat-box {\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n}\n\n.mc-stat-box strong {\n  font-size: 18px;\n  line-height: 1.15;\n  font-weight: 800;\n  font-variant-numeric: tabular-nums;\n}\n\n/* Toolbar */\n.mc-toolbar {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  flex-wrap: wrap;\n}\n\n.mc-toolbar-info {\n  display: flex;\n  flex-direction: column;\n  gap: 2px;\n}\n\n.mc-toolbar-title {\n  font-size: 13px;\n  font-weight: 800;\n}\n\n.mc-toolbar-meta {\n  font-size: 11px;\n  color: var(--mc-muted);\n}\n\n.mc-controls {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n}\n\n.mc-select {\n  min-height: 34px;\n  padding: 0 26px 0 10px;\n  border: 1px solid var(--mc-border);\n  border-radius: 9px;\n  background: var(--mc-surface);\n  color: var(--mc-text);\n  font-family: inherit;\n  font-size: 12px;\n  font-weight: 700;\n  cursor: pointer;\n}\n\n.mc-apply-btn {\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 6px;\n  min-height: 34px;\n  padding: 0 15px;\n  border: 1px solid #2563eb;\n  border-radius: 9px;\n  background: rgba(37, 99, 235, 0.14);\n  color: #2563eb;\n  font-family: inherit;\n  font-size: 12px;\n  font-weight: 800;\n  cursor: pointer;\n  transition: all 0.16s ease;\n}\n\n.mc-apply-btn.has-pending {\n  background: #2563eb;\n  color: #ffffff;\n}\n\n.mc-apply-btn:disabled,\n.mc-select:disabled {\n  opacity: 0.5;\n  cursor: not-allowed;\n}\n\n.mc-spinner {\n  width: 12px;\n  height: 12px;\n  border: 2px solid currentColor;\n  border-top-color: transparent;\n  border-radius: 50%;\n  animation: mc-spin 0.7s linear infinite;\n}\n\n/* Notices & Loading */\n.mc-notice {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  padding: 9px 12px;\n  border-radius: 9px;\n  font-size: 11px;\n  font-weight: 650;\n}\n\n.mc-notice.is-warn {\n  color: #b45309;\n  background: rgba(245, 158, 11, 0.10);\n  border: 1px solid rgba(245, 158, 11, 0.22);\n}\n\n.mc-notice-badge {\n  display: grid;\n  place-items: center;\n  width: 16px;\n  height: 16px;\n  border-radius: 50%;\n  border: 1px solid currentColor;\n  font-size: 10px;\n  font-weight: 800;\n}\n\n.mc-loading {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  font-size: 11px;\n  color: var(--mc-muted);\n}\n\n.mc-pulse {\n  width: 7px;\n  height: 7px;\n  border-radius: 50%;\n  background: #2563eb;\n  animation: mc-pulse 1s ease-in-out infinite;\n}\n\n/* Chart */\n.mc-chart-wrap {\n  width: 100%;\n  min-width: 0;\n  padding: 12px 12px 10px;\n  border: 1px solid var(--mc-border);\n  border-radius: 13px;\n  background: rgba(148, 163, 184, 0.025);\n  box-sizing: border-box;\n}\n\n.mc-chart-top {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 0 4px 6px;\n  font-size: 11px;\n  color: var(--mc-muted);\n}\n\n.mc-legend {\n  display: inline-flex;\n  align-items: center;\n  gap: 7px;\n  font-weight: 700;\n}\n\n.mc-legend-swatch {\n  width: 16px;\n  height: 3px;\n  border-radius: 4px;\n}\n\n.mc-scale-note {\n  font-size: 10px;\n  font-weight: 600;\n}\n\n.mc-svg {\n  display: block;\n  width: 100%;\n  max-width: 100%;\n  overflow: visible;\n}\n\n.mc-grid-line {\n  stroke: rgba(148, 163, 184, 0.22);\n  stroke-width: 1;\n  stroke-dasharray: 4 6;\n}\n\n.mc-axis-base {\n  stroke: rgba(148, 163, 184, 0.45);\n  stroke-width: 1.2;\n}\n\n.mc-tick-line {\n  stroke: rgba(148, 163, 184, 0.55);\n  stroke-width: 1.2;\n}\n\n.mc-axis-text {\n  fill: var(--mc-muted);\n  font-family: inherit;\n  font-size: 10px;\n  font-weight: 600;\n}\n\n.mc-line {\n  stroke-width: 2.5;\n  stroke-linejoin: round;\n  stroke-linecap: round;\n}\n\n.mc-last-dot {\n  stroke: var(--mc-surface);\n  stroke-width: 2;\n}\n\n.mc-chart-bottom {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 10px;\n  padding: 8px 4px 0;\n  font-size: 10px;\n  color: var(--mc-muted);\n}\n\n.mc-chart-bottom strong {\n  color: var(--mc-text);\n}\n\n.mc-empty {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: center;\n  min-height: 185px;\n  padding: 20px 14px;\n  border: 1px dashed var(--mc-border);\n  border-radius: 13px;\n  text-align: center;\n}\n\n.mc-empty strong {\n  font-size: 13px;\n}\n\n.mc-empty p {\n  margin: 5px 0 0;\n  font-size: 11px;\n  color: var(--mc-muted);\n}\n\n@keyframes mc-spin {\n  to { transform: rotate(360deg); }\n}\n\n@keyframes mc-pulse {\n  50% { opacity: 0.4; transform: scale(0.8); }\n}\n\n@media (max-width: 620px) {\n  .mc-card {\n    padding: 14px;\n    border-radius: 14px;\n  }\n\n  .mc-summary {\n    flex-direction: column;\n    align-items: flex-start;\n    gap: 14px;\n  }\n\n  .mc-divider {\n    width: 100%;\n    height: 1px;\n  }\n\n  .mc-stats {\n    width: 100%;\n  }\n\n  .mc-value {\n    font-size: 30px;\n  }\n}\n</style>",
+        "noerr": 0,
+        "storeOutMessages": true,
+        "passthru": true,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 510,
+        "y": 480,
+        "wires": [
+            [
+                "56e471b4e9aafea5"
+            ]
+        ]
+    },
+    {
+        "id": "3ff91a36e6971e40",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "api-call-setup",
+        "func": "const CHANNEL_ID = \"3606990\";\nconst READ_API_KEY = \"YOUR_READ_API_KEY\";\n\nconst ALLOWED_FIELDS = {\n  fill: \"field3\",\n  temp: \"field1\",\n  hum: \"field2\",\n  gas: \"field4\"\n};\n\nconst req = (typeof msg.payload === \"object\" && msg.payload !== null) ? msg.payload : {};\nconst metric = ALLOWED_FIELDS[req.metric] ? req.metric : \"fill\";\nconst field = ALLOWED_FIELDS[req.field] ? req.field : ALLOWED_FIELDS[metric];\n\nconst now = new Date();\nconst endIso = req.end || now.toISOString();\nconst startIso = req.start || new Date(now.getTime() - 6 * 3600 * 1000).toISOString();\n\nconst resultsMap = {\n  \"1h\": 240,\n  \"6h\": 500,\n  \"24h\": 1000,\n  \"7d\": 2000\n};\nconst results = resultsMap[req.range] || 500;\n\nconst params = new URLSearchParams({\n  start: startIso,\n  end: endIso,\n  results: String(results)\n});\nif (READ_API_KEY) {\n  params.set(\"api_key\", READ_API_KEY);\n}\n\nmsg.url = \"https://api.thingspeak.com/channels/\" + CHANNEL_ID + \"/feeds.json?\" + params.toString();\nmsg.method = \"GET\";\nmsg.metric = metric;\nmsg.field = field;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 890,
+        "y": 480,
+        "wires": [
+            [
+                "fb6b93e623c01380"
+            ]
+        ]
+    },
+    {
+        "id": "fb6b93e623c01380",
+        "type": "http request",
+        "z": "d96316fa303e562c",
+        "name": "api-call",
+        "method": "GET",
+        "ret": "txt",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": false,
+        "headers": [],
+        "x": 1080,
+        "y": 480,
+        "wires": [
+            [
+                "2338f2bf550b4c1d"
+            ]
+        ]
+    },
+    {
+        "id": "b9619aee87d5185e",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "make-array",
+        "func": "const ALLOWED_FIELDS = {\n  fill: \"field3\",\n  temp: \"field1\",\n  hum: \"field2\",\n  gas: \"field4\"\n};\n\nconst metric = ALLOWED_FIELDS[msg.metric] ? msg.metric : \"fill\";\nconst field = msg.field || ALLOWED_FIELDS[metric];\n\nlet body = msg.payload;\nif (typeof body === \"string\") {\n  try {\n    body = JSON.parse(body);\n  } catch (e) {\n    body = null;\n  }\n}\n\nconst feeds = (body && Array.isArray(body.feeds)) ? body.feeds : [];\nconst points = [];\n\nfor (let i = 0; i < feeds.length; i++) {\n  const item = feeds[i];\n  const ts = new Date(item.created_at).getTime();\n  const raw = item[field];\n  if (!Number.isFinite(ts) || raw === null || raw === undefined || raw === \"\") continue;\n\n  const val = Number(raw);\n  if (!Number.isFinite(val)) continue;\n  if ((metric === \"temp\" || metric === \"hum\") && val < -40) continue;\n\n  points.push({ ts: ts, val: val });\n}\n\nmsg.metric = metric;\nmsg.chartMode = \"history\";\nmsg.payload = points;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1470,
+        "y": 480,
+        "wires": [
+            [
+                "ee2dc580abe675fd"
+            ]
+        ]
+    },
+    {
+        "id": "2338f2bf550b4c1d",
+        "type": "json",
+        "z": "d96316fa303e562c",
+        "name": "jsonify-result",
+        "property": "payload",
+        "action": "",
+        "pretty": false,
+        "x": 1270,
+        "y": 480,
+        "wires": [
+            [
+                "b9619aee87d5185e"
+            ]
+        ]
+    },
+    {
+        "id": "56e471b4e9aafea5",
+        "type": "switch",
+        "z": "d96316fa303e562c",
+        "name": "request-chart-filter",
+        "property": "payload.range",
+        "propertyType": "msg",
+        "rules": [
+            {
+                "t": "nnull"
+            }
+        ],
+        "checkall": "true",
+        "repair": false,
+        "outputs": 1,
+        "x": 690,
+        "y": 480,
+        "wires": [
+            [
+                "3ff91a36e6971e40"
+            ]
+        ]
     }
 ]
