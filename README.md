@@ -1,6 +1,119 @@
 # Smart Waste Bin — Hướng dẫn Deploy & Vận hành (Mosquitto + ngrok + Node-RED + Wokwi)
 
-Tài liệu hướng dẫn triển khai và vận hành toàn bộ hệ thống giám sát thùng rác thông minh, kết hợp **telemetry real-time qua MQTT**, **theo dõi trạng thái kết nối toàn cục (`global.smartbin_connected`)**, và **truy vấn lịch sử theo khoảng thời gian từ ThingSpeak** trên **Node-RED Dashboard 2.0**.
+Tài liệu hướng dẫn triển khai và vận hành toàn bộ hệ thống giám sát thùng rác thông minh, kết hợp **telemetry real-time qua MQTT**, **theo dõi trạng thái kết nối toàn cục (`global.smartbin_connected`)**, và **truy vấn lịch sử theo khoảng thời gian từ ThingSpeak** trên **Node-RED Dashboard 2.0**, cùng **chatbot Gemini** để hỏi trạng thái và lịch sử cảm biến.
+
+
+## Chạy thử trên máy khác từ nhánh Thang
+
+### 1. Lấy mã nguồn và cài thư viện
+
+Máy cần Node.js và npm, Node-RED, Mosquitto và ngrok. Flow được kiểm thử với Node-RED 5.0.9 và Dashboard 2.0 phiên bản 1.36.0.
+
+```powershell
+git clone --branch Thang https://github.com/nbsng/NMLTIOT-N16-Smart-Waste-Bin.git
+cd NMLTIOT-N16-Smart-Waste-Bin
+npm install -g node-red@5.0.9
+npm ci
+```
+
+Nếu đã clone repo, dùng `git fetch origin` rồi `git switch Thang` và chạy `npm ci`.
+
+### 2. Chuẩn bị ThingSpeak và Gemini
+
+Tạo một channel ThingSpeak với bốn field theo đúng thứ tự.
+
+| Field | Dữ liệu | Đơn vị |
+|---|---|---|
+| 1 | Nhiệt độ | °C |
+| 2 | Độ ẩm | % |
+| 3 | Độ đầy | % |
+| 4 | Khí gas | ADC |
+
+Lấy Channel ID cùng Write API Key và Read API Key ở tab API Keys. Mỗi người có thể tạo kênh riêng để kiểm tra dữ liệu do máy mình gửi. Nếu dùng chung một kênh, các bản ghi từ hai máy sẽ được lưu cùng nhau.
+
+Tạo key trong Google AI Studio và kiểm tra project có hạn mức Free Tier cho model `gemini-3.5-flash-lite`. Một số project yêu cầu xác minh. Dữ liệu gửi gồm câu hỏi, trạng thái MQTT và thống kê cảm biến từ ThingSpeak. [Google AI Studio](https://aistudio.google.com/apikey) · [Gemini Free Tier](https://ai.google.dev/gemini-api/docs/pricing)
+
+### 3. Khởi động Mosquitto và ngrok
+
+Trong PowerShell thứ nhất, kiểm tra broker.
+
+```powershell
+Test-NetConnection 127.0.0.1 -Port 1883 -InformationLevel Quiet
+```
+
+Nếu trả về `False`, chạy Mosquitto và giữ cửa sổ mở.
+
+```powershell
+& "C:\Program Files\mosquitto\mosquitto.exe" -v
+```
+
+Trong PowerShell thứ hai, mở đường hầm và giữ cửa sổ mở.
+
+```powershell
+ngrok tcp 127.0.0.1:1883
+```
+
+Nếu ngrok chưa có trong PATH, dùng đường dẫn đầy đủ đến `ngrok.exe`. Đăng ký authtoken trên máy trước lần chạy đầu. Tài khoản ngrok Free cần xác minh thẻ để dùng TCP endpoints. [Điều kiện ngrok TCP](https://ngrok.com/docs/gateway/endpoints/tcp)
+
+### 4. Khởi động Node-RED cùng cấu hình riêng
+
+Mở PowerShell thứ ba trong thư mục repo. Nhập từng lệnh và điền giá trị khi được hỏi.
+
+```powershell
+$env:GEMINI_API_KEY = Read-Host "Gemini API key"
+$env:GEMINI_MODEL = "gemini-3.5-flash-lite"
+$env:THINGSPEAK_CHANNEL_ID = Read-Host "ThingSpeak Channel ID"
+$env:THINGSPEAK_READ_API_KEY = Read-Host "ThingSpeak Read API Key, Enter neu kenh public"
+$env:THINGSPEAK_WRITE_API_KEY = Read-Host "ThingSpeak Write API Key"
+npm start
+```
+
+`npm start` nạp `flows.json` và thư viện trong chính thư mục repo bằng `node-red --userDir . flows.json`. Đợi thông báo `Server now running` rồi mở Editor, kiểm tra các node MQTT báo `connected`. Các trang Dashboard có sẵn từ flow trong repo.
+
+- [Node-RED Editor](http://localhost:1880/)
+- [Trang chủ](http://localhost:1880/dashboard/home)
+- [Lịch sử cảm biến](http://localhost:1880/dashboard/chart)
+- [Chatbot Gemini](http://localhost:1880/dashboard/chatbot-gemini)
+
+Biến môi trường có hiệu lực trong cửa sổ PowerShell đã nhập. Khi đổi biến, dừng Node-RED bằng Ctrl+C để quay về dấu nhắc `PS ...>`, nhập lại cấu hình rồi chạy `npm start`. Cấu hình ThingSpeak được dùng chung cho ghi số đo, biểu đồ và chatbot.
+
+Node-RED kết nối broker `localhost:1883`. Mỗi người dùng ngrok trên máy mình và giữ các topic `smartbin/...` khớp với firmware.
+
+### 5. Chạy bản Wokwi của mình
+
+Firmware, sơ đồ và thư viện nằm trong thư mục `wokwi/`. Mở project gốc rồi lưu thành bản sao, hoặc tạo project ESP32 mới và thay nội dung ba tệp `sketch.ino`, `diagram.json`, `libraries.txt` bằng bản trong repo. [Project Wokwi của nhóm](https://wokwi.com/projects/481317931596069889)
+
+Trong `sketch.ino`, thay `YOUR_NGROK_HOST` và port `12345` bằng host và port trên dòng Forwarding của máy mình.
+
+```cpp
+const char* MQTT_BROKER = "YOUR_NGROK_HOST";
+const int   MQTT_PORT  = 12345;
+```
+
+Ví dụ `tcp://0.tcp.ap.ngrok.io:19040` tương ứng host `0.tcp.ap.ngrok.io`, port `19040`. Giữ Node-RED ở `localhost:1883` rồi chạy mô phỏng.
+
+### 6. Kiểm thử
+
+| Thao tác | Kết quả cần thấy |
+|---|---|
+| Chạy Wokwi, chờ khoảng 30 giây | Dashboard báo kết nối và có bốn số đo |
+| Đặt cảm biến siêu âm bên trái ở 8 cm | Ô độ đầy lên khoảng 88% sau chu kỳ gửi số đo |
+| Đặt cảm biến bên phải ở 50 cm, bấm Mở nắp trên web | Servo trong Wokwi mở rồi đóng sau khoảng 10 giây |
+| Bật cảnh báo đầy ngưỡng 80%, bật/tắt còi và bấm Áp dụng | Còi trong Wokwi thay đổi theo cấu hình |
+| Chạy vài phút, xem Private View của ThingSpeak | Có điểm dữ liệu mới |
+| Chọn metric, khoảng thời gian rồi bấm Áp dụng ở trang biểu đồ | Lịch sử cảm biến và thống kê hiển thị |
+| Hỏi chatbot “Độ ẩm hiện tại là bao nhiêu?” | Trả lời dựa trên số đo MQTT mới nhất |
+| Chọn 1 giờ, hỏi chatbot về độ đầy trung bình và số mẫu | Trả lời dựa trên thống kê ThingSpeak |
+| Dừng Wokwi hơn 15 giây | Dashboard báo mất kết nối |
+
+Metrics gửi mỗi 15 giây là trung bình các mẫu trong chu kỳ. Chatbot xử lý từng câu hỏi độc lập, sử dụng lịch sử của khoảng đã chọn. Nhật ký sự kiện nắp và cảnh báo cần có phần lưu trữ riêng để truy vấn. Thời gian do model diễn giải cần đối chiếu với múi giờ Việt Nam khi demo. Biểu đồ hiện tải lịch sử khi bấm Áp dụng.
+
+Nếu Gemini báo HTTP 429, kiểm tra hạn mức project trong AI Studio. Nếu thùng không có dữ liệu mới, kiểm tra host/port ngrok và nghe bản tin MQTT bằng `mosquitto_sub -h localhost -t "smartbin/telemetry/#" -v`.
+
+### Cấu hình máy cá nhân khi dùng Git
+
+API key và authtoken được nhập trên từng máy. `flows_cred.json`, file `.env`, cấu hình và trạng thái runtime được `.gitignore` loại khỏi các commit mới. Khóa từng có trong các commit cũ vẫn tồn tại trong lịch sử Git; chủ khóa có thể thu hồi và tạo khóa thay thế khi cần.
+
 
 ---
 
@@ -20,7 +133,7 @@ Tài liệu hướng dẫn triển khai và vận hành toàn bộ hệ thống 
                                       [Node-RED Server & Dashboard 2.0]
                                         ├── Healthcheck (tick 5s + 3-strike)
                                         │     └── global.smartbin_connected
-                                        ├── Real-time Chart (msg.payload)
+                                        ├── Dashboard số đo cảm biến
                                         └── History Fetcher (Áp dụng) ──► [ThingSpeak Read API]
                                                                           (field1..field4)
 ```
@@ -100,7 +213,7 @@ Trong đó:
 * **MQTT Host / Server:** `0.tcp.ap.ngrok.io` *(host thực tế sẽ thay đổi mỗi lần khởi động lại nếu dùng free tier)*
 * **MQTT Port:** `12345` *(port thực tế do ngrok cấp)*
 
-> **Lưu ý:** Mỗi khi tắt và mở lại `ngrok tcp 1883`, cặp `host:port` mới có thể thay đổi. Cần cập nhật lại cả trên **Wokwi** và **Node-RED MQTT broker config** nếu đổi.
+> **Lưu ý:** Mỗi khi tắt và mở lại `ngrok tcp 1883`, cặp `host:port` mới có thể thay đổi. Cập nhật host/port trên **Wokwi** nếu đổi. Khi Node-RED cùng máy Mosquitto, giữ broker **localhost:1883**.
 
 ---
 
@@ -112,7 +225,7 @@ Mở dự án trên **Wokwi** (file `sketch.ino` / `main.cpp` và phần cấu h
 2. **Cập nhật địa chỉ MQTT Broker theo ngrok:**
 
 ```cpp
-const char* MQTT_SERVER = "0.tcp.ap.ngrok.io"; // Thay bằng host từ ngrok
+const char* MQTT_BROKER = "0.tcp.ap.ngrok.io"; // Thay bằng host từ ngrok
 const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 ```
 
@@ -129,9 +242,8 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
      ```
 
 4. **Chạy mô phỏng trên Wokwi** và quan sát Serial Monitor để xác nhận:
-   * WiFi connected
-   * MQTT connected tới `MQTT_SERVER:MQTT_PORT`
-   * Đang publish định kỳ `smartbin/telemetry/state` và `smartbin/telemetry/metrics`.
+   * Firmware in dòng `Metrics sent` mỗi khoảng 15 giây.
+   * Dùng `mosquitto_sub` để xác nhận broker thực nhận `smartbin/telemetry/state` và `smartbin/telemetry/metrics`. Dòng log serial vẫn được in khi MQTT chưa gửi thành công.
 
 ---
 
@@ -139,20 +251,20 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 
 ### 6.1. Cấu hình MQTT Broker Node trong Node-RED
 1. Mở node **`mqtt in`** (hoặc cấu hình MQTT Broker):
-   * **Server:** `0.tcp.ap.ngrok.io` (hoặc `127.0.0.1` nếu Node-RED chạy cùng máy local với Mosquitto).
-   * **Port:** `12345` (hoặc `1883` nếu trỏ thẳng local).
+   * **Server:** `localhost` khi Node-RED chạy cùng máy Mosquitto.
+   * **Port:** `1883`.
 2. Subscribe các topic:
    * `smartbin/telemetry/state` → qua **`json`** node → vào `function` kiểm tra kết nối (`global.smartbin_connected`).
    * `smartbin/telemetry/metrics` → qua **`json`** node → vào `ui-template` (để cập nhật dữ liệu real-time qua `msg.payload`).
 
 ### 6.2. Cấu hình Healthcheck (Tick 5s & 3-strike)
-* Một node **`inject`** lặp lại mỗi **5 giây**, set `msg.health = "__HEALTH_TICK__"`, nối vào `function` healthcheck.
+* Một node **`inject`** lặp lại mỗi **5 giây**, set `msg.health = "HEALTH_TICK"`, nối vào `function` healthcheck.
 * `function` healthcheck cập nhật `global.smartbin_state_miss` và `global.smartbin_connected` (`miss < 3`), đồng thời gắn `msg.connected = connected` cho các message đi xuống `ui-template`.
 * Chỉ giữ **duy nhất một** `function` node ghi `global.smartbin_connected` để tránh xung đột trạng thái.
 
 ### 6.3. Cấu hình nhánh ThingSpeak (chỉ gọi khi bấm "Áp dụng")
 1. Nối **output** của `ui-template` vào **`function` tạo URL ThingSpeak** (`msg.payload` chứa `{ metric, field, range, start, end }`).
-2. Cấu hình `CHANNEL_ID` và `READ_API_KEY` trong `function` tạo URL.
+2. Đặt biến môi trường `THINGSPEAK_CHANNEL_ID` và `THINGSPEAK_READ_API_KEY` trước khi khởi động Node-RED.
 3. Nối sang **`http request`** (`Method: GET`, `Return: a parsed JSON object`).
 4. Nối sang **`function` chuẩn hóa feeds** → trả về `msg.chartMode = "history"`, `msg.metric`, và `msg.payload` là mảng `[{ ts, val }]` → nối vào **input** của `ui-template`.
 5. **Không nối ngược** đầu ra sau `http request` quay lại đầu vào trigger request để tránh vòng lặp.
@@ -170,7 +282,7 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 3. **Kiểm tra kết nối:** Khi ESP32 trên Wokwi gửi `smartbin/telemetry/state` đều đặn, badge hiển thị **Đã kết nối**; khi dừng gửi trên Wokwi, sau ~15s (3 nhịp tick x 5s) trạng thái chuyển sang **Mất kết nối** và nút **Áp dụng** tự động khóa.
 4. **Kiểm tra chuyển đổi Metric & Lịch sử ThingSpeak:**
    * Chọn tab thông số (**Độ đầy**, **Nhiệt độ**, **Độ ẩm**, **Khí gas**) và khoảng thời gian (`1h`, `6h`, `24h`, `7d`).
-   * Bấm **Áp dụng** → kiểm tra biểu đồ vẽ đúng trục tung/trục hoành, thống kê (`Hiện tại`, `Trung bình`, `Cao nhất`, `Số bản ghi`) cập nhật, và các điểm real-time mới tiếp tục nối vào biểu đồ.
+   * Bấm **Áp dụng** → kiểm tra biểu đồ vẽ đúng trục tung/trục hoành, thống kê (`Hiện tại`, `Trung bình`, `Cao nhất`, `Số bản ghi`) cập nhật. Bấm Áp dụng lần nữa để tải thêm các bản ghi mới.
 
 ---
 
@@ -178,7 +290,7 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 | :--- | :--- | :--- |
-| Wokwi không kết nối được MQTT | Sai `host`/`port` ngrok hoặc ngrok đã tắt/đổi phiên | Kiểm tra lại terminal `ngrok tcp 1883` và cập nhật lại `MQTT_SERVER`, `MQTT_PORT` trong Wokwi |
+| Wokwi không kết nối được MQTT | Sai `host`/`port` ngrok hoặc ngrok đã tắt/đổi phiên | Kiểm tra lại terminal `ngrok tcp 1883` và cập nhật lại `MQTT_BROKER`, `MQTT_PORT` trong Wokwi |
 | Nhấn **Áp dụng** nhưng không có dữ liệu lịch sử | Sai `CHANNEL_ID` / `READ_API_KEY`, sai mapping `field1..field4`, hoặc khoảng thời gian chưa có bản ghi | Gắn `debug` node sau `http request` và sau `function` chuẩn hóa để kiểm tra `feeds` trả về từ ThingSpeak |
 | Bị lặp request lịch sử | Dây nối bị vòng lặp hoặc `watch` trong template gọi `this.send()` khi nhận `msg` | Kiểm tra dây nối quanh `http request` và đảm bảo chỉ gọi `this.send()` bên trong `applyFetch()` |
 | Biểu đồ bị cắt chiều dọc hoặc không co giãn | `ui-template` bị ép số hàng quá nhỏ hoặc `ui-group` hẹp | Đặt `ui-group` Width = `12` và tăng số hàng / để `auto` cho `ui-template` |

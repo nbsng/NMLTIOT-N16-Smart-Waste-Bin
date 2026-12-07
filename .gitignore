@@ -33,3 +33,11 @@ pids/
 .DS_Store
 .vscode/
 .idea/
+
+
+# Node-RED files generated when running npm start in this checkout
+.config*.json
+settings.js
+lib/
+.env.*
+!.env.example

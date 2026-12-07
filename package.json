@@ -1,12 +1,17 @@
 {
     "name": "NMLTIOT-N16-Smart-Waste-Bin",
-    "description": "A Node-RED Project",
+    "description": "Smart Waste Bin dashboard, ThingSpeak history and Gemini chatbot",
     "version": "0.0.1",
-    "dependencies": {},
+    "dependencies": {
+        "@flowfuse/node-red-dashboard": "1.36.0"
+    },
     "node-red": {
         "settings": {
             "flowFile": "flows.json",
             "credentialsFile": "flows_cred.json"
         }
+    },
+    "scripts": {
+        "start": "node-red --userDir . flows.json"
     }
 }

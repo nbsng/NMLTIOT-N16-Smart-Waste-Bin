@@ -1,0 +1,8 @@
+# Wokwi Library List
+# See https://docs.wokwi.com/guides/libraries
+
+DHT sensor library
+LiquidCrystal_I2C
+WiFi
+PubSubClient
+ESP32Servo
