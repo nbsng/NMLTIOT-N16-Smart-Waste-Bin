@@ -174,7 +174,46 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 
 ---
 
-## 8. Troubleshooting nhanh
+## 8. Bước 6 — Cấu hình Email cảnh báo (Brevo SMTP — Task 9)
+
+*(Yêu cầu đã cài `node-red-node-email` trong `$HOME\.node-red`: `npm install node-red-node-email`)*
+
+1. Đăng nhập [app.brevo.com](https://app.brevo.com):
+   * Vào **SMTP & API → tab SMTP** → bấm **Generate a new SMTP key** để lấy **Login** và **SMTP Key**.
+   * Vào **Senders, Domains & Dedicated IPs → Senders** để đảm bảo email dùng làm người gửi (`senderEmail`) đã được xác thực (**Verified**).
+2. Mở Node-RED Editor (`http://127.0.0.1:1880/`) → chọn tab **`email-alert`**:
+   * Nhấp đúp node **`brevo-smtp-email`**:
+     * **Server:** `smtp-relay.brevo.com`
+     * **Port:** `587`
+     * **Use secure connection:** bỏ chọn *(dùng STARTTLS)*
+     * **Userid:** dán **Login** từ Brevo SMTP
+     * **Password:** dán **SMTP Key** từ Brevo → bấm **Done**.
+   * Nhấp đúp node **`email-settings (Brevo)`**:
+     * Đổi `senderEmail` thành email đã xác thực trên Brevo.
+     * Đổi `defaultRecipients` thành email nhận cảnh báo mặc định.
+     * *(Khi demo có thể giảm `cooldownSeconds` từ `300` xuống `30` để test nhanh)* → bấm **Done**.
+3. Bấm **Deploy**. Khi thùng gần đầy/đầy hoặc khí gas vượt ngưỡng, Node-RED sẽ tự gửi email cảnh báo (có chống spam theo `cooldownSeconds` và hysteresis).
+
+---
+
+## 9. Bước 7 — Cấu hình Đăng nhập & Phân quyền (Supabase — Task 11)
+
+1. Vào [supabase.com](https://supabase.com) → tạo hoặc mở Project của bạn.
+2. Vào **SQL Editor → New query** → copy toàn bộ nội dung file [supabase_schema.sql](./supabase_schema.sql) → bấm **Run** để tạo bảng `users` (bật RLS) và 2 tài khoản mẫu:
+   * `admin` / `admin123` (quyền `admin`)
+   * `user` / `user123` (quyền `user`)
+3. Vào **Project Settings → API** copy 2 thông số:
+   * **Project URL** (`https://xxxx.supabase.co`)
+   * **`service_role` secret key**
+4. Mở Node-RED Editor → chọn tab **`auth-service`** → nhấp đúp node **`supabase-auth-settings`**:
+   * Điền `url`, `serviceRoleKey` và đổi `jwtSecret` thành chuỗi bí mật của bạn → bấm **Done**.
+5. Bấm **Deploy** → mở **`http://127.0.0.1:1880/dashboard/account`** để đăng nhập và quản lý tài khoản:
+   * **`user`:** Xem Dashboard/Biểu đồ và bấm **Mở nắp thùng thủ công (`OPEN`)**.
+   * **`admin`:** Toàn quyền, bao gồm bật/tắt **Tự động (`AUTO_ON/OFF`)**, cài đặt ngưỡng cảnh báo (`alert-configure-panel`), và tạo/khóa/xóa tài khoản + chọn email nhận cảnh báo (tự đồng bộ sang Task 9).
+
+---
+
+## 10. Troubleshooting nhanh
 
 | Hiện tượng | Nguyên nhân thường gặp | Cách xử lý |
 | :--- | :--- | :--- |
