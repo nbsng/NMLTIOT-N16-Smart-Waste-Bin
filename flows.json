@@ -399,7 +399,7 @@
         "y": 420,
         "wires": [
             [
-                "0bd3264a4c8733ab"
+                "fn_role_guard_alert"
             ]
         ]
     },
@@ -442,7 +442,7 @@
         "y": 560,
         "wires": [
             [
-                "1fc6cc78402a241e"
+                "fn_role_guard_lid"
             ]
         ]
     },
@@ -1087,6 +1087,493 @@
         "statusType": "auto",
         "x": 640,
         "y": 380,
+        "wires": []
+    },
+    {
+        "id": "fn_role_guard_alert",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "role-guard (admin)",
+        "func": "const sessions = global.get(\"smartbin_sessions\") || {};\nconst sid = msg._client && msg._client.socketId;\nconst sess = sid ? sessions[sid] : null;\nif (!sess || !sess.authenticated || sess.role !== \"admin\") {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked: Admin only\" });\n  node.warn(\"Blocked smartbin/cmd/alert_config: requires admin role\");\n  return null;\n}\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Allowed: \" + sess.username });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 420,
+        "wires": [
+            [
+                "0bd3264a4c8733ab"
+            ]
+        ]
+    },
+    {
+        "id": "fn_role_guard_lid",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "role-guard (user/admin)",
+        "func": "const sessions = global.get(\"smartbin_sessions\") || {};\nconst sid = msg._client && msg._client.socketId;\nconst sess = sid ? sessions[sid] : null;\nif (!sess || !sess.authenticated) {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked: Login required\" });\n  node.warn(\"Blocked smartbin/cmd/lid: login required\");\n  return null;\n}\n// user được phép bấm OPEN; chỉ admin được bật/tắt AUTO_ON / AUTO_OFF\nif ((msg.payload === \"AUTO_ON\" || msg.payload === \"AUTO_OFF\") && sess.role !== \"admin\") {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked AUTO: Admin only\" });\n  node.warn(\"Blocked \" + msg.payload + \": requires admin role\");\n  return null;\n}\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Allowed (\" + sess.role + \"): \" + msg.payload });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1110,
+        "y": 560,
+        "wires": [
+            [
+                "1fc6cc78402a241e"
+            ]
+        ]
+    },
+    {
+        "id": "ui_page_account",
+        "type": "ui-page",
+        "name": "Tài khoản & Quản trị",
+        "ui": "ad48681ad1f470df",
+        "path": "/account",
+        "icon": "account-lock",
+        "layout": "grid",
+        "theme": "8360396082f90f8e",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "6"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 3,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "ui_group_account",
+        "type": "ui-group",
+        "name": "Đăng nhập & Quản trị",
+        "page": "ui_page_account",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "tab_auth_service",
+        "type": "tab",
+        "label": "auth-service",
+        "disabled": false,
+        "info": "Task 11: Đăng nhập, phân quyền RBAC (user/admin) và quản lý tài khoản dùng Supabase PostgreSQL.",
+        "env": []
+    },
+    {
+        "id": "inject_init_supabase",
+        "type": "inject",
+        "z": "tab_auth_service",
+        "name": "init-supabase-and-sync-emails",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "300",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.3,
+        "topic": "",
+        "payload": "init",
+        "payloadType": "str",
+        "x": 180,
+        "y": 60,
+        "wires": [
+            [
+                "fn_init_supabase_config"
+            ]
+        ]
+    },
+    {
+        "id": "fn_init_supabase_config",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "supabase-auth-settings",
+        "func": "// === CẤU HÌNH SUPABASE & JWT SECRET ===\n// Lấy Project URL và service_role key tại Supabase -> Project Settings -> API\nconst cfg = {\n  url: \"https://YOUR_PROJECT_REF.supabase.co\",\n  serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n  jwtSecret: \"smartbin-n16-change-this-secret-2026\"\n};\nglobal.set(\"smartbin_supabase_config\", cfg);\nif (!global.get(\"smartbin_sessions\")) global.set(\"smartbin_sessions\", {});\n\nif (cfg.url.includes(\"YOUR_PROJECT_REF\")) {\n  node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chưa điền Supabase URL/Key\" });\n  return null;\n}\n\n// Đồng bộ danh sách email nhận cảnh báo từ Supabase sang Task 9\ntry {\n  const baseUrl = cfg.url.replace(/\\/$/, \"\");\n  const res = await fetch(baseUrl + \"/rest/v1/users?select=email&receive_alerts=eq.true&is_active=eq.true\", {\n    headers: {\n      \"apikey\": cfg.serviceRoleKey,\n      \"Authorization\": \"Bearer \" + cfg.serviceRoleKey\n    }\n  });\n  if (res.ok) {\n    const rows = await res.json();\n    const emails = Array.isArray(rows) ? rows.map(r => r.email).filter(Boolean) : [];\n    global.set(\"smartbin_alert_recipients\", emails);\n    node.status({ fill: \"green\", shape: \"dot\", text: \"Supabase OK (\" + emails.length + \" alert emails)\" });\n  } else {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Supabase HTTP \" + res.status });\n  }\n} catch (e) {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Supabase error\" });\n}\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 450,
+        "y": 60,
+        "wires": []
+    },
+    {
+        "id": "ui_template_account_rbac",
+        "type": "ui-template",
+        "z": "tab_auth_service",
+        "group": "ui_group_account",
+        "page": "",
+        "ui": "",
+        "name": "account-rbac-panel",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <div class=\"auth-wrap\">\n    <!-- Chưa đăng nhập: Form Login -->\n    <div v-if=\"!user\" class=\"auth-card\">\n      <div class=\"auth-head\">\n        <h2>Đăng nhập Smart Waste Bin</h2>\n        <p>Sử dụng tài khoản do Quản trị viên cấp để truy cập hệ thống</p>\n      </div>\n\n      <form class=\"auth-form\" @submit.prevent=\"doLogin\">\n        <label class=\"auth-field\">\n          <span>Tên đăng nhập</span>\n          <input v-model.trim=\"loginForm.username\" type=\"text\" placeholder=\"admin hoặc user\" required />\n        </label>\n\n        <label class=\"auth-field\">\n          <span>Mật khẩu</span>\n          <input v-model=\"loginForm.password\" type=\"password\" placeholder=\"Nhập mật khẩu\" required />\n        </label>\n\n        <div v-if=\"loginError\" class=\"auth-error\">{{ loginError }}</div>\n\n        <button type=\"submit\" class=\"auth-btn-primary\" :disabled=\"loading\">\n          {{ loading ? \"Đang xác thực...\" : \"Đăng nhập\" }}\n        </button>\n      </form>\n    </div>\n\n    <!-- Đã đăng nhập: Thông tin phiên + Panel Admin -->\n    <div v-else class=\"auth-dashboard\">\n      <div class=\"auth-bar\">\n        <div class=\"auth-user-info\">\n          <span class=\"auth-role-badge\" :class=\"user.role === 'admin' ? 'is-admin' : 'is-user'\">\n            {{ user.role.toUpperCase() }}\n          </span>\n          <div>\n            <strong>{{ user.username }}</strong>\n            <div class=\"auth-email\">{{ user.email }}</div>\n          </div>\n        </div>\n        <button type=\"button\" class=\"auth-btn-logout\" @click=\"doLogout\">Đăng xuất</button>\n      </div>\n\n      <div class=\"auth-perm-box\">\n        <strong>Quyền hiện tại:</strong>\n        <span v-if=\"user.role === 'admin'\">\n          Toàn quyền (Xem Dashboard, Biểu đồ, Mở nắp, Bật/tắt Tự động, Cài đặt cảnh báo, Quản lý tài khoản).\n        </span>\n        <span v-else>\n          Người dùng (Xem Dashboard, Biểu đồ lịch sử, Mở nắp thùng thủ công). Các mục cài đặt cảnh báo và quản trị chỉ dành cho Admin.\n        </span>\n      </div>\n\n      <!-- Chỉ Admin mới thấy bảng quản lý tài khoản -->\n      <div v-if=\"user.role === 'admin'\" class=\"admin-section\">\n        <div class=\"admin-header\">\n          <h3>Quản lý tài khoản (Supabase)</h3>\n          <button type=\"button\" class=\"auth-btn-secondary\" @click=\"loadUsers\">Tải lại</button>\n        </div>\n\n        <form class=\"create-form\" @submit.prevent=\"createUser\">\n          <input v-model.trim=\"newUser.username\" placeholder=\"Username\" required />\n          <input v-model.trim=\"newUser.email\" type=\"email\" placeholder=\"Email nhận cảnh báo\" required />\n          <input v-model=\"newUser.password\" type=\"password\" placeholder=\"Mật khẩu (>= 6 ký tự)\" minlength=\"6\" required />\n          <select v-model=\"newUser.role\">\n            <option value=\"user\">user</option>\n            <option value=\"admin\">admin</option>\n          </select>\n          <label class=\"chk-inline\">\n            <input type=\"checkbox\" v-model=\"newUser.receive_alerts\" /> Nhận email alert\n          </label>\n          <button type=\"submit\" class=\"auth-btn-primary\" :disabled=\"adminLoading\">Tạo tài khoản</button>\n        </form>\n\n        <div v-if=\"adminMsg\" class=\"auth-notice\">{{ adminMsg }}</div>\n\n        <div class=\"table-wrap\">\n          <table class=\"user-table\">\n            <thead>\n              <tr>\n                <th>Username</th>\n                <th>Email</th>\n                <th>Quyền</th>\n                <th>Nhận Alert</th>\n                <th>Trạng thái</th>\n                <th>Thao tác</th>\n              </tr>\n            </thead>\n            <tbody>\n              <tr v-for=\"u in users\" :key=\"u.id\">\n                <td><strong>{{ u.username }}</strong></td>\n                <td>{{ u.email }}</td>\n                <td>\n                  <select :value=\"u.role\" @change=\"updateUser(u.id, { role: $event.target.value })\" :disabled=\"u.username === user.username\">\n                    <option value=\"user\">user</option>\n                    <option value=\"admin\">admin</option>\n                  </select>\n                </td>\n                <td>\n                  <input type=\"checkbox\" :checked=\"u.receive_alerts\" @change=\"updateUser(u.id, { receive_alerts: $event.target.checked })\" />\n                </td>\n                <td>\n                  <span class=\"status-pill\" :class=\"u.is_active ? 'is-on' : 'is-off'\">\n                    {{ u.is_active ? \"Active\" : \"Locked\" }}\n                  </span>\n                </td>\n                <td class=\"act-cell\">\n                  <button\n                    type=\"button\"\n                    class=\"btn-sm\"\n                    :disabled=\"u.username === user.username\"\n                    @click=\"updateUser(u.id, { is_active: !u.is_active })\"\n                  >\n                    {{ u.is_active ? \"Khóa\" : \"Mở\" }}\n                  </button>\n                  <button\n                    type=\"button\"\n                    class=\"btn-sm btn-danger\"\n                    :disabled=\"u.username === user.username\"\n                    @click=\"deleteUser(u.id, u.username)\"\n                  >\n                    Xóa\n                  </button>\n                </td>\n              </tr>\n            </tbody>\n          </table>\n        </div>\n      </div>\n    </div>\n  </div>\n</template>\n\n<script>\nexport default {\n  data() {\n    return {\n      user: null,\n      loading: false,\n      loginError: \"\",\n      loginForm: { username: \"\", password: \"\" },\n      users: [],\n      adminLoading: false,\n      adminMsg: \"\",\n      newUser: { username: \"\", email: \"\", password: \"\", role: \"user\", receive_alerts: true }\n    };\n  },\n  mounted() {\n    this.checkSession();\n  },\n  methods: {\n    syncSocketSession() {\n      this.send({\n        topic: \"smartbin/auth/session\",\n        payload: this.user\n          ? { authenticated: true, username: this.user.username, role: this.user.role, email: this.user.email }\n          : { authenticated: false, username: null, role: null }\n      });\n    },\n    async checkSession() {\n      try {\n        const res = await fetch(\"/api/auth/me\", { credentials: \"include\" });\n        const data = await res.json();\n        if (data && data.authenticated && data.user) {\n          this.user = data.user;\n          this.syncSocketSession();\n          if (this.user.role === \"admin\") this.loadUsers();\n        } else {\n          this.user = null;\n          this.syncSocketSession();\n        }\n      } catch (e) {\n        this.user = null;\n      }\n    },\n    async doLogin() {\n      this.loading = true;\n      this.loginError = \"\";\n      try {\n        const res = await fetch(\"/api/auth/login\", {\n          method: \"POST\",\n          headers: { \"Content-Type\": \"application/json\" },\n          credentials: \"include\",\n          body: JSON.stringify(this.loginForm)\n        });\n        const data = await res.json();\n        if (!res.ok) {\n          this.loginError = data.error || \"Đăng nhập thất bại\";\n          return;\n        }\n        this.user = data.user;\n        this.loginForm.password = \"\";\n        this.syncSocketSession();\n        if (this.user.role === \"admin\") this.loadUsers();\n      } catch (e) {\n        this.loginError = \"Không kết nối được Auth API\";\n      } finally {\n        this.loading = false;\n      }\n    },\n    async doLogout() {\n      await fetch(\"/api/auth/logout\", { method: \"POST\", credentials: \"include\" });\n      this.user = null;\n      this.users = [];\n      this.syncSocketSession();\n    },\n    async loadUsers() {\n      this.adminLoading = true;\n      try {\n        const res = await fetch(\"/api/admin/users\", { credentials: \"include\" });\n        const data = await res.json();\n        if (res.ok && Array.isArray(data.users)) {\n          this.users = data.users;\n        }\n      } finally {\n        this.adminLoading = false;\n      }\n    },\n    async createUser() {\n      this.adminLoading = true;\n      this.adminMsg = \"\";\n      try {\n        const res = await fetch(\"/api/admin/users\", {\n          method: \"POST\",\n          headers: { \"Content-Type\": \"application/json\" },\n          credentials: \"include\",\n          body: JSON.stringify(this.newUser)\n        });\n        const data = await res.json();\n        if (!res.ok) {\n          this.adminMsg = \"Lỗi: \" + (data.error || \"Không tạo được tài khoản\");\n          return;\n        }\n        this.adminMsg = \"Đã tạo tài khoản \" + this.newUser.username;\n        this.newUser = { username: \"\", email: \"\", password: \"\", role: \"user\", receive_alerts: true };\n        await this.loadUsers();\n      } finally {\n        this.adminLoading = false;\n      }\n    },\n    async updateUser(id, patch) {\n      const res = await fetch(\"/api/admin/users/\" + id, {\n        method: \"PATCH\",\n        headers: { \"Content-Type\": \"application/json\" },\n        credentials: \"include\",\n        body: JSON.stringify(patch)\n      });\n      if (res.ok) {\n        this.adminMsg = \"Đã cập nhật tài khoản #\" + id;\n        await this.loadUsers();\n      }\n    },\n    async deleteUser(id, username) {\n      if (!confirm(\"Xóa tài khoản \" + username + \"?\")) return;\n      const res = await fetch(\"/api/admin/users/\" + id, {\n        method: \"DELETE\",\n        credentials: \"include\"\n      });\n      if (res.ok) {\n        this.adminMsg = \"Đã xóa tài khoản \" + username;\n        await this.loadUsers();\n      }\n    }\n  }\n};\n</script>\n\n<style scoped>\n.auth-wrap { padding: 8px 4px; font-family: \"Inter\", \"Segoe UI\", sans-serif; }\n.auth-card { max-width: 420px; margin: 20px auto; padding: 22px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }\n.auth-head h2 { margin: 0 0 4px; font-size: 20px; }\n.auth-head p { margin: 0 0 16px; font-size: 13px; color: #64748b; }\n.auth-form { display: flex; flex-direction: column; gap: 12px; }\n.auth-field { display: flex; flex-direction: column; gap: 5px; font-size: 13px; font-weight: 600; }\n.auth-field input { padding: 9px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }\n.auth-error { padding: 8px 10px; border-radius: 8px; background: #fee2e2; color: #b91c1c; font-size: 12px; font-weight: 600; }\n.auth-btn-primary { padding: 9px 16px; border: none; border-radius: 8px; background: #2563eb; color: #fff; font-weight: 700; cursor: pointer; }\n.auth-btn-secondary { padding: 6px 12px; border: 1px solid #cbd5e1; border-radius: 8px; background: #f8fafc; font-weight: 600; cursor: pointer; }\n.auth-btn-logout { padding: 7px 14px; border: 1px solid #fca5a5; border-radius: 8px; background: #fef2f2; color: #b91c1c; font-weight: 700; cursor: pointer; }\n.auth-dashboard { display: flex; flex-direction: column; gap: 16px; }\n.auth-bar { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #f8fafc; }\n.auth-user-info { display: flex; align-items: center; gap: 12px; }\n.auth-role-badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }\n.auth-role-badge.is-admin { background: #dbeafe; color: #1d4ed8; }\n.auth-role-badge.is-user { background: #dcfce7; color: #15803d; }\n.auth-email { font-size: 12px; color: #64748b; }\n.auth-perm-box { padding: 10px 14px; border-radius: 10px; background: #eff6ff; border: 1px solid #bfdbfe; font-size: 13px; color: #1e3a8a; }\n.admin-section { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #e2e8f0; border-radius: 12px; background: #fff; }\n.admin-header { display: flex; align-items: center; justify-content: space-between; }\n.admin-header h3 { margin: 0; font-size: 16px; }\n.create-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }\n.create-form input, .create-form select { padding: 7px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13px; }\n.chk-inline { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; }\n.auth-notice { font-size: 12px; font-weight: 600; color: #0369a1; }\n.table-wrap { overflow-x: auto; }\n.user-table { width: 100%; border-collapse: collapse; font-size: 13px; }\n.user-table th, .user-table td { padding: 8px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; }\n.status-pill { padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }\n.status-pill.is-on { background: #dcfce7; color: #15803d; }\n.status-pill.is-off { background: #fee2e2; color: #b91c1c; }\n.act-cell { display: flex; gap: 6px; }\n.btn-sm { padding: 4px 8px; border: 1px solid #cbd5e1; border-radius: 6px; background: #fff; font-size: 12px; cursor: pointer; }\n.btn-danger { border-color: #fca5a5; color: #b91c1c; }\n.btn-sm:disabled { opacity: 0.45; cursor: not-allowed; }\n</style>",
+        "noerr": 0,
+        "storeOutMessages": false,
+        "passthru": false,
+        "resendOnRefresh": false,
+        "templateScope": "local",
+        "className": "",
+        "x": 160,
+        "y": 140,
+        "wires": [
+            [
+                "fn_bind_socket_session"
+            ]
+        ]
+    },
+    {
+        "id": "fn_bind_socket_session",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "bind-socket-session",
+        "func": "if (msg.topic !== \"smartbin/auth/session\" || !msg._client || !msg._client.socketId) return null;\nconst sessions = global.get(\"smartbin_sessions\") || {};\nconst sid = msg._client.socketId;\nif (msg.payload && msg.payload.authenticated) {\n  sessions[sid] = {\n    authenticated: true,\n    username: msg.payload.username,\n    role: msg.payload.role,\n    email: msg.payload.email\n  };\n  node.status({ fill: \"green\", shape: \"dot\", text: msg.payload.username + \" (\" + msg.payload.role + \")\" });\n} else {\n  delete sessions[sid];\n  node.status({ fill: \"grey\", shape: \"ring\", text: \"Logged out\" });\n}\nglobal.set(\"smartbin_sessions\", sessions);\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 420,
+        "y": 140,
+        "wires": []
+    },
+    {
+        "id": "http_in_login",
+        "type": "http in",
+        "z": "tab_auth_service",
+        "name": "POST /api/auth/login",
+        "url": "/api/auth/login",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 240,
+        "wires": [
+            [
+                "fn_api_login"
+            ]
+        ]
+    },
+    {
+        "id": "fn_api_login",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "handle-login",
+        "func": "\n\nfunction getCfg() {\n  return global.get(\"smartbin_supabase_config\") || {\n    url: \"https://YOUR_PROJECT_REF.supabase.co\",\n    serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n    jwtSecret: \"smartbin-change-this-secret-key\"\n  };\n}\n\nfunction hashPassword(password) {\n  const salt = crypto.randomBytes(16).toString(\"hex\");\n  const derived = crypto.scryptSync(String(password), salt, 64).toString(\"hex\");\n  return salt + \":\" + derived;\n}\n\nfunction verifyPassword(password, stored) {\n  if (!stored || !stored.includes(\":\")) return false;\n  const [salt, keyHex] = stored.split(\":\");\n  const derived = crypto.scryptSync(String(password), salt, 64);\n  const keyBuf = Buffer.from(keyHex, \"hex\");\n  if (derived.length !== keyBuf.length) return false;\n  return crypto.timingSafeEqual(derived, keyBuf);\n}\n\nfunction b64url(str) {\n  return Buffer.from(str).toString(\"base64\").replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n}\n\nfunction signJwt(payload, secret, expiresInSec = 86400) {\n  const header = b64url(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" }));\n  const body = b64url(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + expiresInSec }));\n  const sig = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  return header + \".\" + body + \".\" + sig;\n}\n\nfunction verifyJwt(token, secret) {\n  if (!token || typeof token !== \"string\") return null;\n  const parts = token.split(\".\");\n  if (parts.length !== 3) return null;\n  const [header, body, sig] = parts;\n  const expected = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  if (sig !== expected) return null;\n  try {\n    const decoded = JSON.parse(Buffer.from(body.replace(/-/g, \"+\").replace(/_/g, \"/\"), \"base64\").toString(\"utf8\"));\n    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) return null;\n    return decoded;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractToken(req) {\n  const authHeader = req?.headers?.authorization || \"\";\n  if (authHeader.startsWith(\"Bearer \")) return authHeader.slice(7).trim();\n  const cookieHeader = req?.headers?.cookie || \"\";\n  const match = cookieHeader.match(/(?:^|;\\s*)smartbin_token=([^;]+)/);\n  return match ? decodeURIComponent(match[1]) : null;\n}\n\nasync function sbFetch(pathAndQuery, options = {}) {\n  const cfg = getCfg();\n  const baseUrl = String(cfg.url || \"\").replace(/\\/$/, \"\");\n  const res = await fetch(baseUrl + \"/rest/v1/\" + pathAndQuery, {\n    method: options.method || \"GET\",\n    headers: {\n      \"apikey\": cfg.serviceRoleKey,\n      \"Authorization\": \"Bearer \" + cfg.serviceRoleKey,\n      \"Content-Type\": \"application/json\",\n      \"Prefer\": options.prefer || \"return=representation\",\n      ...(options.headers || {})\n    },\n    body: options.body ? JSON.stringify(options.body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }\n  return { ok: res.ok, status: res.status, data };\n}\n\nasync function syncAlertRecipients() {\n  try {\n    const r = await sbFetch(\"users?select=email&receive_alerts=eq.true&is_active=eq.true\");\n    if (r.ok && Array.isArray(r.data)) {\n      const emails = r.data.map(u => u.email).filter(Boolean);\n      global.set(\"smartbin_alert_recipients\", emails);\n    }\n  } catch (e) {}\n}\n\nconst { username, password } = msg.payload || {};\nif (!username || !password) {\n  msg.statusCode = 400;\n  msg.payload = { error: \"Thiếu username hoặc password\" };\n  return msg;\n}\ntry {\n  const r = await sbFetch(\"users?select=*&username=eq.\" + encodeURIComponent(username) + \"&limit=1\");\n  if (!r.ok) {\n    msg.statusCode = 502;\n    msg.payload = { error: \"Lỗi kết nối Supabase (\" + r.status + \")\" };\n    return msg;\n  }\n  const user = Array.isArray(r.data) ? r.data[0] : null;\n  if (!user || !user.is_active || !verifyPassword(password, user.password_hash)) {\n    msg.statusCode = 401;\n    msg.payload = { error: \"Sai tài khoản/mật khẩu hoặc tài khoản đã bị khóa\" };\n    return msg;\n  }\n  const cfg = getCfg();\n  const safeUser = { id: user.id, username: user.username, email: user.email, role: user.role };\n  const token = signJwt(safeUser, cfg.jwtSecret, 86400);\n  msg.statusCode = 200;\n  msg.headers = {\n    \"Set-Cookie\": \"smartbin_token=\" + encodeURIComponent(token) + \"; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400\"\n  };\n  msg.payload = { authenticated: true, user: safeUser };\n  return msg;\n} catch (err) {\n  msg.statusCode = 500;\n  msg.payload = { error: \"Lỗi máy chủ: \" + err.message };\n  return msg;\n}",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 390,
+        "y": 240,
+        "wires": [
+            [
+                "http_out_auth"
+            ]
+        ]
+    },
+    {
+        "id": "http_in_logout",
+        "type": "http in",
+        "z": "tab_auth_service",
+        "name": "POST /api/auth/logout",
+        "url": "/api/auth/logout",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 300,
+        "wires": [
+            [
+                "fn_api_logout"
+            ]
+        ]
+    },
+    {
+        "id": "fn_api_logout",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "handle-logout",
+        "func": "msg.statusCode = 200;\nmsg.headers = {\n  \"Set-Cookie\": \"smartbin_token=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0\"\n};\nmsg.payload = { authenticated: false };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 300,
+        "wires": [
+            [
+                "http_out_auth"
+            ]
+        ]
+    },
+    {
+        "id": "http_in_me",
+        "type": "http in",
+        "z": "tab_auth_service",
+        "name": "GET /api/auth/me",
+        "url": "/api/auth/me",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 140,
+        "y": 360,
+        "wires": [
+            [
+                "fn_api_me"
+            ]
+        ]
+    },
+    {
+        "id": "fn_api_me",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "handle-me",
+        "func": "\n\nfunction getCfg() {\n  return global.get(\"smartbin_supabase_config\") || {\n    url: \"https://YOUR_PROJECT_REF.supabase.co\",\n    serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n    jwtSecret: \"smartbin-change-this-secret-key\"\n  };\n}\n\nfunction hashPassword(password) {\n  const salt = crypto.randomBytes(16).toString(\"hex\");\n  const derived = crypto.scryptSync(String(password), salt, 64).toString(\"hex\");\n  return salt + \":\" + derived;\n}\n\nfunction verifyPassword(password, stored) {\n  if (!stored || !stored.includes(\":\")) return false;\n  const [salt, keyHex] = stored.split(\":\");\n  const derived = crypto.scryptSync(String(password), salt, 64);\n  const keyBuf = Buffer.from(keyHex, \"hex\");\n  if (derived.length !== keyBuf.length) return false;\n  return crypto.timingSafeEqual(derived, keyBuf);\n}\n\nfunction b64url(str) {\n  return Buffer.from(str).toString(\"base64\").replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n}\n\nfunction signJwt(payload, secret, expiresInSec = 86400) {\n  const header = b64url(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" }));\n  const body = b64url(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + expiresInSec }));\n  const sig = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  return header + \".\" + body + \".\" + sig;\n}\n\nfunction verifyJwt(token, secret) {\n  if (!token || typeof token !== \"string\") return null;\n  const parts = token.split(\".\");\n  if (parts.length !== 3) return null;\n  const [header, body, sig] = parts;\n  const expected = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  if (sig !== expected) return null;\n  try {\n    const decoded = JSON.parse(Buffer.from(body.replace(/-/g, \"+\").replace(/_/g, \"/\"), \"base64\").toString(\"utf8\"));\n    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) return null;\n    return decoded;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractToken(req) {\n  const authHeader = req?.headers?.authorization || \"\";\n  if (authHeader.startsWith(\"Bearer \")) return authHeader.slice(7).trim();\n  const cookieHeader = req?.headers?.cookie || \"\";\n  const match = cookieHeader.match(/(?:^|;\\s*)smartbin_token=([^;]+)/);\n  return match ? decodeURIComponent(match[1]) : null;\n}\n\nasync function sbFetch(pathAndQuery, options = {}) {\n  const cfg = getCfg();\n  const baseUrl = String(cfg.url || \"\").replace(/\\/$/, \"\");\n  const res = await fetch(baseUrl + \"/rest/v1/\" + pathAndQuery, {\n    method: options.method || \"GET\",\n    headers: {\n      \"apikey\": cfg.serviceRoleKey,\n      \"Authorization\": \"Bearer \" + cfg.serviceRoleKey,\n      \"Content-Type\": \"application/json\",\n      \"Prefer\": options.prefer || \"return=representation\",\n      ...(options.headers || {})\n    },\n    body: options.body ? JSON.stringify(options.body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }\n  return { ok: res.ok, status: res.status, data };\n}\n\nasync function syncAlertRecipients() {\n  try {\n    const r = await sbFetch(\"users?select=email&receive_alerts=eq.true&is_active=eq.true\");\n    if (r.ok && Array.isArray(r.data)) {\n      const emails = r.data.map(u => u.email).filter(Boolean);\n      global.set(\"smartbin_alert_recipients\", emails);\n    }\n  } catch (e) {}\n}\n\nconst cfg = getCfg();\nconst token = extractToken(msg.req);\nconst decoded = verifyJwt(token, cfg.jwtSecret);\nif (!decoded) {\n  msg.statusCode = 200;\n  msg.payload = { authenticated: false, user: null };\n  return msg;\n}\nmsg.statusCode = 200;\nmsg.payload = {\n  authenticated: true,\n  user: { id: decoded.id, username: decoded.username, email: decoded.email, role: decoded.role }\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 390,
+        "y": 360,
+        "wires": [
+            [
+                "http_out_auth"
+            ]
+        ]
+    },
+    {
+        "id": "http_in_admin_list",
+        "type": "http in",
+        "z": "tab_auth_service",
+        "name": "GET /api/admin/users",
+        "url": "/api/admin/users",
+        "method": "get",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 440,
+        "wires": [
+            [
+                "fn_admin_list_users"
+            ]
+        ]
+    },
+    {
+        "id": "fn_admin_list_users",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "admin-list-users",
+        "func": "\n\nfunction getCfg() {\n  return global.get(\"smartbin_supabase_config\") || {\n    url: \"https://YOUR_PROJECT_REF.supabase.co\",\n    serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n    jwtSecret: \"smartbin-change-this-secret-key\"\n  };\n}\n\nfunction hashPassword(password) {\n  const salt = crypto.randomBytes(16).toString(\"hex\");\n  const derived = crypto.scryptSync(String(password), salt, 64).toString(\"hex\");\n  return salt + \":\" + derived;\n}\n\nfunction verifyPassword(password, stored) {\n  if (!stored || !stored.includes(\":\")) return false;\n  const [salt, keyHex] = stored.split(\":\");\n  const derived = crypto.scryptSync(String(password), salt, 64);\n  const keyBuf = Buffer.from(keyHex, \"hex\");\n  if (derived.length !== keyBuf.length) return false;\n  return crypto.timingSafeEqual(derived, keyBuf);\n}\n\nfunction b64url(str) {\n  return Buffer.from(str).toString(\"base64\").replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n}\n\nfunction signJwt(payload, secret, expiresInSec = 86400) {\n  const header = b64url(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" }));\n  const body = b64url(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + expiresInSec }));\n  const sig = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  return header + \".\" + body + \".\" + sig;\n}\n\nfunction verifyJwt(token, secret) {\n  if (!token || typeof token !== \"string\") return null;\n  const parts = token.split(\".\");\n  if (parts.length !== 3) return null;\n  const [header, body, sig] = parts;\n  const expected = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  if (sig !== expected) return null;\n  try {\n    const decoded = JSON.parse(Buffer.from(body.replace(/-/g, \"+\").replace(/_/g, \"/\"), \"base64\").toString(\"utf8\"));\n    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) return null;\n    return decoded;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractToken(req) {\n  const authHeader = req?.headers?.authorization || \"\";\n  if (authHeader.startsWith(\"Bearer \")) return authHeader.slice(7).trim();\n  const cookieHeader = req?.headers?.cookie || \"\";\n  const match = cookieHeader.match(/(?:^|;\\s*)smartbin_token=([^;]+)/);\n  return match ? decodeURIComponent(match[1]) : null;\n}\n\nasync function sbFetch(pathAndQuery, options = {}) {\n  const cfg = getCfg();\n  const baseUrl = String(cfg.url || \"\").replace(/\\/$/, \"\");\n  const res = await fetch(baseUrl + \"/rest/v1/\" + pathAndQuery, {\n    method: options.method || \"GET\",\n    headers: {\n      \"apikey\": cfg.serviceRoleKey,\n      \"Authorization\": \"Bearer \" + cfg.serviceRoleKey,\n      \"Content-Type\": \"application/json\",\n      \"Prefer\": options.prefer || \"return=representation\",\n      ...(options.headers || {})\n    },\n    body: options.body ? JSON.stringify(options.body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }\n  return { ok: res.ok, status: res.status, data };\n}\n\nasync function syncAlertRecipients() {\n  try {\n    const r = await sbFetch(\"users?select=email&receive_alerts=eq.true&is_active=eq.true\");\n    if (r.ok && Array.isArray(r.data)) {\n      const emails = r.data.map(u => u.email).filter(Boolean);\n      global.set(\"smartbin_alert_recipients\", emails);\n    }\n  } catch (e) {}\n}\n\nconst cfg = getCfg();\nconst actor = verifyJwt(extractToken(msg.req), cfg.jwtSecret);\nif (!actor || actor.role !== \"admin\") {\n  msg.statusCode = 403;\n  msg.payload = { error: \"Forbidden: Admin only\" };\n  return msg;\n}\nconst r = await sbFetch(\"users?select=id,username,email,role,receive_alerts,is_active,created_at&order=id.asc\");\nmsg.statusCode = r.ok ? 200 : r.status;\nmsg.payload = r.ok ? { users: r.data } : { error: r.data };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 390,
+        "y": 440,
+        "wires": [
+            [
+                "http_out_auth"
+            ]
+        ]
+    },
+    {
+        "id": "http_in_admin_create",
+        "type": "http in",
+        "z": "tab_auth_service",
+        "name": "POST /api/admin/users",
+        "url": "/api/admin/users",
+        "method": "post",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 150,
+        "y": 500,
+        "wires": [
+            [
+                "fn_admin_create_user"
+            ]
+        ]
+    },
+    {
+        "id": "fn_admin_create_user",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "admin-create-user",
+        "func": "\n\nfunction getCfg() {\n  return global.get(\"smartbin_supabase_config\") || {\n    url: \"https://YOUR_PROJECT_REF.supabase.co\",\n    serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n    jwtSecret: \"smartbin-change-this-secret-key\"\n  };\n}\n\nfunction hashPassword(password) {\n  const salt = crypto.randomBytes(16).toString(\"hex\");\n  const derived = crypto.scryptSync(String(password), salt, 64).toString(\"hex\");\n  return salt + \":\" + derived;\n}\n\nfunction verifyPassword(password, stored) {\n  if (!stored || !stored.includes(\":\")) return false;\n  const [salt, keyHex] = stored.split(\":\");\n  const derived = crypto.scryptSync(String(password), salt, 64);\n  const keyBuf = Buffer.from(keyHex, \"hex\");\n  if (derived.length !== keyBuf.length) return false;\n  return crypto.timingSafeEqual(derived, keyBuf);\n}\n\nfunction b64url(str) {\n  return Buffer.from(str).toString(\"base64\").replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n}\n\nfunction signJwt(payload, secret, expiresInSec = 86400) {\n  const header = b64url(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" }));\n  const body = b64url(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + expiresInSec }));\n  const sig = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  return header + \".\" + body + \".\" + sig;\n}\n\nfunction verifyJwt(token, secret) {\n  if (!token || typeof token !== \"string\") return null;\n  const parts = token.split(\".\");\n  if (parts.length !== 3) return null;\n  const [header, body, sig] = parts;\n  const expected = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  if (sig !== expected) return null;\n  try {\n    const decoded = JSON.parse(Buffer.from(body.replace(/-/g, \"+\").replace(/_/g, \"/\"), \"base64\").toString(\"utf8\"));\n    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) return null;\n    return decoded;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractToken(req) {\n  const authHeader = req?.headers?.authorization || \"\";\n  if (authHeader.startsWith(\"Bearer \")) return authHeader.slice(7).trim();\n  const cookieHeader = req?.headers?.cookie || \"\";\n  const match = cookieHeader.match(/(?:^|;\\s*)smartbin_token=([^;]+)/);\n  return match ? decodeURIComponent(match[1]) : null;\n}\n\nasync function sbFetch(pathAndQuery, options = {}) {\n  const cfg = getCfg();\n  const baseUrl = String(cfg.url || \"\").replace(/\\/$/, \"\");\n  const res = await fetch(baseUrl + \"/rest/v1/\" + pathAndQuery, {\n    method: options.method || \"GET\",\n    headers: {\n      \"apikey\": cfg.serviceRoleKey,\n      \"Authorization\": \"Bearer \" + cfg.serviceRoleKey,\n      \"Content-Type\": \"application/json\",\n      \"Prefer\": options.prefer || \"return=representation\",\n      ...(options.headers || {})\n    },\n    body: options.body ? JSON.stringify(options.body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }\n  return { ok: res.ok, status: res.status, data };\n}\n\nasync function syncAlertRecipients() {\n  try {\n    const r = await sbFetch(\"users?select=email&receive_alerts=eq.true&is_active=eq.true\");\n    if (r.ok && Array.isArray(r.data)) {\n      const emails = r.data.map(u => u.email).filter(Boolean);\n      global.set(\"smartbin_alert_recipients\", emails);\n    }\n  } catch (e) {}\n}\n\nconst cfg = getCfg();\nconst actor = verifyJwt(extractToken(msg.req), cfg.jwtSecret);\nif (!actor || actor.role !== \"admin\") {\n  msg.statusCode = 403;\n  msg.payload = { error: \"Forbidden: Admin only\" };\n  return msg;\n}\nconst { username, email, password, role, receive_alerts } = msg.payload || {};\nif (!username || !email || !password || String(password).length < 6) {\n  msg.statusCode = 400;\n  msg.payload = { error: \"Cần đủ username, email và password (>= 6 ký tự)\" };\n  return msg;\n}\nconst safeRole = role === \"admin\" ? \"admin\" : \"user\";\nconst r = await sbFetch(\"users\", {\n  method: \"POST\",\n  body: {\n    username,\n    email,\n    password_hash: hashPassword(password),\n    role: safeRole,\n    receive_alerts: receive_alerts !== false,\n    is_active: true\n  }\n});\nif (r.ok) await syncAlertRecipients();\nmsg.statusCode = r.ok ? 201 : r.status;\nmsg.payload = r.ok ? { user: Array.isArray(r.data) ? r.data[0] : r.data } : { error: (r.data && r.data.message) || \"Không tạo được user\" };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 390,
+        "y": 500,
+        "wires": [
+            [
+                "http_out_auth"
+            ]
+        ]
+    },
+    {
+        "id": "http_in_admin_patch",
+        "type": "http in",
+        "z": "tab_auth_service",
+        "name": "PATCH /api/admin/users/:id",
+        "url": "/api/admin/users/:id",
+        "method": "patch",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 560,
+        "wires": [
+            [
+                "fn_admin_patch_user"
+            ]
+        ]
+    },
+    {
+        "id": "fn_admin_patch_user",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "admin-patch-user",
+        "func": "\n\nfunction getCfg() {\n  return global.get(\"smartbin_supabase_config\") || {\n    url: \"https://YOUR_PROJECT_REF.supabase.co\",\n    serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n    jwtSecret: \"smartbin-change-this-secret-key\"\n  };\n}\n\nfunction hashPassword(password) {\n  const salt = crypto.randomBytes(16).toString(\"hex\");\n  const derived = crypto.scryptSync(String(password), salt, 64).toString(\"hex\");\n  return salt + \":\" + derived;\n}\n\nfunction verifyPassword(password, stored) {\n  if (!stored || !stored.includes(\":\")) return false;\n  const [salt, keyHex] = stored.split(\":\");\n  const derived = crypto.scryptSync(String(password), salt, 64);\n  const keyBuf = Buffer.from(keyHex, \"hex\");\n  if (derived.length !== keyBuf.length) return false;\n  return crypto.timingSafeEqual(derived, keyBuf);\n}\n\nfunction b64url(str) {\n  return Buffer.from(str).toString(\"base64\").replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n}\n\nfunction signJwt(payload, secret, expiresInSec = 86400) {\n  const header = b64url(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" }));\n  const body = b64url(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + expiresInSec }));\n  const sig = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  return header + \".\" + body + \".\" + sig;\n}\n\nfunction verifyJwt(token, secret) {\n  if (!token || typeof token !== \"string\") return null;\n  const parts = token.split(\".\");\n  if (parts.length !== 3) return null;\n  const [header, body, sig] = parts;\n  const expected = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  if (sig !== expected) return null;\n  try {\n    const decoded = JSON.parse(Buffer.from(body.replace(/-/g, \"+\").replace(/_/g, \"/\"), \"base64\").toString(\"utf8\"));\n    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) return null;\n    return decoded;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractToken(req) {\n  const authHeader = req?.headers?.authorization || \"\";\n  if (authHeader.startsWith(\"Bearer \")) return authHeader.slice(7).trim();\n  const cookieHeader = req?.headers?.cookie || \"\";\n  const match = cookieHeader.match(/(?:^|;\\s*)smartbin_token=([^;]+)/);\n  return match ? decodeURIComponent(match[1]) : null;\n}\n\nasync function sbFetch(pathAndQuery, options = {}) {\n  const cfg = getCfg();\n  const baseUrl = String(cfg.url || \"\").replace(/\\/$/, \"\");\n  const res = await fetch(baseUrl + \"/rest/v1/\" + pathAndQuery, {\n    method: options.method || \"GET\",\n    headers: {\n      \"apikey\": cfg.serviceRoleKey,\n      \"Authorization\": \"Bearer \" + cfg.serviceRoleKey,\n      \"Content-Type\": \"application/json\",\n      \"Prefer\": options.prefer || \"return=representation\",\n      ...(options.headers || {})\n    },\n    body: options.body ? JSON.stringify(options.body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }\n  return { ok: res.ok, status: res.status, data };\n}\n\nasync function syncAlertRecipients() {\n  try {\n    const r = await sbFetch(\"users?select=email&receive_alerts=eq.true&is_active=eq.true\");\n    if (r.ok && Array.isArray(r.data)) {\n      const emails = r.data.map(u => u.email).filter(Boolean);\n      global.set(\"smartbin_alert_recipients\", emails);\n    }\n  } catch (e) {}\n}\n\nconst cfg = getCfg();\nconst actor = verifyJwt(extractToken(msg.req), cfg.jwtSecret);\nif (!actor || actor.role !== \"admin\") {\n  msg.statusCode = 403;\n  msg.payload = { error: \"Forbidden: Admin only\" };\n  return msg;\n}\nconst id = msg.req.params.id;\nconst body = msg.payload || {};\nconst patch = {};\nif (body.role === \"admin\" || body.role === \"user\") patch.role = body.role;\nif (typeof body.receive_alerts === \"boolean\") patch.receive_alerts = body.receive_alerts;\nif (typeof body.is_active === \"boolean\") patch.is_active = body.is_active;\nif (body.password && String(body.password).length >= 6) patch.password_hash = hashPassword(body.password);\n\nconst r = await sbFetch(\"users?id=eq.\" + encodeURIComponent(id), { method: \"PATCH\", body: patch });\nif (r.ok) await syncAlertRecipients();\nmsg.statusCode = r.ok ? 200 : r.status;\nmsg.payload = r.ok ? { updated: true } : { error: r.data };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 390,
+        "y": 560,
+        "wires": [
+            [
+                "http_out_auth"
+            ]
+        ]
+    },
+    {
+        "id": "http_in_admin_delete",
+        "type": "http in",
+        "z": "tab_auth_service",
+        "name": "DELETE /api/admin/users/:id",
+        "url": "/api/admin/users/:id",
+        "method": "delete",
+        "upload": false,
+        "swaggerDoc": "",
+        "x": 160,
+        "y": 620,
+        "wires": [
+            [
+                "fn_admin_delete_user"
+            ]
+        ]
+    },
+    {
+        "id": "fn_admin_delete_user",
+        "type": "function",
+        "z": "tab_auth_service",
+        "name": "admin-delete-user",
+        "func": "\n\nfunction getCfg() {\n  return global.get(\"smartbin_supabase_config\") || {\n    url: \"https://YOUR_PROJECT_REF.supabase.co\",\n    serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n    jwtSecret: \"smartbin-change-this-secret-key\"\n  };\n}\n\nfunction hashPassword(password) {\n  const salt = crypto.randomBytes(16).toString(\"hex\");\n  const derived = crypto.scryptSync(String(password), salt, 64).toString(\"hex\");\n  return salt + \":\" + derived;\n}\n\nfunction verifyPassword(password, stored) {\n  if (!stored || !stored.includes(\":\")) return false;\n  const [salt, keyHex] = stored.split(\":\");\n  const derived = crypto.scryptSync(String(password), salt, 64);\n  const keyBuf = Buffer.from(keyHex, \"hex\");\n  if (derived.length !== keyBuf.length) return false;\n  return crypto.timingSafeEqual(derived, keyBuf);\n}\n\nfunction b64url(str) {\n  return Buffer.from(str).toString(\"base64\").replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n}\n\nfunction signJwt(payload, secret, expiresInSec = 86400) {\n  const header = b64url(JSON.stringify({ alg: \"HS256\", typ: \"JWT\" }));\n  const body = b64url(JSON.stringify({ ...payload, exp: Math.floor(Date.now() / 1000) + expiresInSec }));\n  const sig = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  return header + \".\" + body + \".\" + sig;\n}\n\nfunction verifyJwt(token, secret) {\n  if (!token || typeof token !== \"string\") return null;\n  const parts = token.split(\".\");\n  if (parts.length !== 3) return null;\n  const [header, body, sig] = parts;\n  const expected = crypto.createHmac(\"sha256\", secret).update(header + \".\" + body).digest(\"base64\")\n    .replace(/=/g, \"\").replace(/\\+/g, \"-\").replace(/\\//g, \"_\");\n  if (sig !== expected) return null;\n  try {\n    const decoded = JSON.parse(Buffer.from(body.replace(/-/g, \"+\").replace(/_/g, \"/\"), \"base64\").toString(\"utf8\"));\n    if (decoded.exp && decoded.exp < Math.floor(Date.now() / 1000)) return null;\n    return decoded;\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction extractToken(req) {\n  const authHeader = req?.headers?.authorization || \"\";\n  if (authHeader.startsWith(\"Bearer \")) return authHeader.slice(7).trim();\n  const cookieHeader = req?.headers?.cookie || \"\";\n  const match = cookieHeader.match(/(?:^|;\\s*)smartbin_token=([^;]+)/);\n  return match ? decodeURIComponent(match[1]) : null;\n}\n\nasync function sbFetch(pathAndQuery, options = {}) {\n  const cfg = getCfg();\n  const baseUrl = String(cfg.url || \"\").replace(/\\/$/, \"\");\n  const res = await fetch(baseUrl + \"/rest/v1/\" + pathAndQuery, {\n    method: options.method || \"GET\",\n    headers: {\n      \"apikey\": cfg.serviceRoleKey,\n      \"Authorization\": \"Bearer \" + cfg.serviceRoleKey,\n      \"Content-Type\": \"application/json\",\n      \"Prefer\": options.prefer || \"return=representation\",\n      ...(options.headers || {})\n    },\n    body: options.body ? JSON.stringify(options.body) : undefined\n  });\n  const text = await res.text();\n  let data = null;\n  try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }\n  return { ok: res.ok, status: res.status, data };\n}\n\nasync function syncAlertRecipients() {\n  try {\n    const r = await sbFetch(\"users?select=email&receive_alerts=eq.true&is_active=eq.true\");\n    if (r.ok && Array.isArray(r.data)) {\n      const emails = r.data.map(u => u.email).filter(Boolean);\n      global.set(\"smartbin_alert_recipients\", emails);\n    }\n  } catch (e) {}\n}\n\nconst cfg = getCfg();\nconst actor = verifyJwt(extractToken(msg.req), cfg.jwtSecret);\nif (!actor || actor.role !== \"admin\") {\n  msg.statusCode = 403;\n  msg.payload = { error: \"Forbidden: Admin only\" };\n  return msg;\n}\nconst id = msg.req.params.id;\nif (String(actor.id) === String(id)) {\n  msg.statusCode = 400;\n  msg.payload = { error: \"Không thể tự xóa tài khoản đang đăng nhập\" };\n  return msg;\n}\nconst r = await sbFetch(\"users?id=eq.\" + encodeURIComponent(id), { method: \"DELETE\" });\nif (r.ok) await syncAlertRecipients();\nmsg.statusCode = r.ok ? 200 : r.status;\nmsg.payload = r.ok ? { deleted: true } : { error: r.data };\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [
+            {
+                "var": "crypto",
+                "module": "crypto"
+            }
+        ],
+        "x": 390,
+        "y": 620,
+        "wires": [
+            [
+                "http_out_auth"
+            ]
+        ]
+    },
+    {
+        "id": "http_out_auth",
+        "type": "http response",
+        "z": "tab_auth_service",
+        "name": "auth-http-response",
+        "statusCode": "",
+        "headers": {
+            "Content-Type": "application/json"
+        },
+        "x": 680,
+        "y": 420,
         "wires": []
     }
 ]
