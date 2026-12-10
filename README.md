@@ -174,25 +174,24 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 
 ---
 
-## 8. Bước 6 — Cấu hình Email cảnh báo (Brevo SMTP — Task 9)
+## 8. Bước 6 — Cấu hình Email cảnh báo (Gmail SMTP + App Password — Task 9)
 
 *(Yêu cầu đã cài `node-red-node-email` trong `$HOME\.node-red`: `npm install node-red-node-email`)*
 
-1. Đăng nhập [app.brevo.com](https://app.brevo.com):
-   * Vào **SMTP & API → tab SMTP** → bấm **Generate a new SMTP key** để lấy **Login** và **SMTP Key**.
-   * Vào **Senders, Domains & Dedicated IPs → Senders** để đảm bảo email dùng làm người gửi (`senderEmail`) đã được xác thực (**Verified**).
-2. Mở Node-RED Editor (`http://127.0.0.1:1880/`) → chọn tab **`email-alert`**:
-   * Nhấp đúp node **`brevo-smtp-email`**:
-     * **Server:** `smtp-relay.brevo.com`
-     * **Port:** `587`
-     * **Use secure connection:** bỏ chọn *(dùng STARTTLS)*
-     * **Userid:** dán **Login** từ Brevo SMTP
-     * **Password:** dán **SMTP Key** từ Brevo → bấm **Done**.
-   * Nhấp đúp node **`email-settings (Brevo)`**:
-     * Đổi `senderEmail` thành email đã xác thực trên Brevo.
+1. Bật **Xác minh 2 bước (2-Step Verification)** cho tài khoản Google của bạn.
+2. Mở [myaccount.google.com/apppasswords](https://myaccount.google.com/apppasswords) → tạo 1 **App Password** (16 ký tự).
+3. Mở Node-RED Editor (`http://127.0.0.1:1880/`) → chọn tab **`email-alert`**:
+   * Nhấp đúp node **`gmail-smtp-email`**:
+     * **Server:** `smtp.gmail.com`
+     * **Port:** `465`
+     * **Use secure connection:** **Tick chọn** *(SSL/TLS)*
+     * **Userid:** địa chỉ Gmail của bạn (`tenban@gmail.com`)
+     * **Password:** App Password 16 ký tự *(viết liền không dấu cách)* → bấm **Done**.
+   * Nhấp đúp node **`email-settings (Gmail)`**:
+     * Đổi `senderEmail` thành địa chỉ Gmail của bạn.
      * Đổi `defaultRecipients` thành email nhận cảnh báo mặc định.
      * *(Khi demo có thể giảm `cooldownSeconds` từ `300` xuống `30` để test nhanh)* → bấm **Done**.
-3. Bấm **Deploy**. Khi thùng gần đầy/đầy hoặc khí gas vượt ngưỡng, Node-RED sẽ tự gửi email cảnh báo (có chống spam theo `cooldownSeconds` và hysteresis).
+4. Bấm **Deploy**. Khi thùng gần đầy/đầy hoặc khí gas vượt ngưỡng, Node-RED sẽ tự gửi email cảnh báo (có chống spam theo `cooldownSeconds` và hysteresis).
 
 ---
 
@@ -202,9 +201,9 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 2. Vào **SQL Editor → New query** → copy toàn bộ nội dung file [supabase_schema.sql](./supabase_schema.sql) → bấm **Run** để tạo bảng `users` (bật RLS) và 2 tài khoản mẫu:
    * `admin` / `admin123` (quyền `admin`)
    * `user` / `user123` (quyền `user`)
-3. Vào **Project Settings → API** copy 2 thông số:
-   * **Project URL** (`https://xxxx.supabase.co`)
-   * **`service_role` secret key**
+3. Lấy 2 thông số trong **Project Settings**:
+   * **Project URL (`https://xxxx.supabase.co`):** ở mục **Project Settings → Data API**
+   * **`service_role` / `Secret key`:** ở mục **Project Settings → API Keys** (tab *Legacy anon, service_role API keys* hoặc *Secret key*)
 4. Mở Node-RED Editor → chọn tab **`auth-service`** → nhấp đúp node **`supabase-auth-settings`**:
    * Điền `url`, `serviceRoleKey` và đổi `jwtSecret` thành chuỗi bí mật của bạn → bấm **Done**.
 5. Bấm **Deploy** → mở **`http://127.0.0.1:1880/dashboard/account`** để đăng nhập và quản lý tài khoản:
