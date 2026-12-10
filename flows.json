@@ -237,7 +237,8 @@
                 "b60320968134600f",
                 "236e995d601ed2ba",
                 "9efe8527c299dd2a",
-                "4ee9346d10977842"
+                "4ee9346d10977842",
+                "link_out_metrics_to_email"
             ]
         ]
     },
@@ -246,7 +247,7 @@
         "type": "function",
         "z": "d96316fa303e562c",
         "name": "parse-telemetry",
-        "func": "if (!msg.payload) {\n  return null;\n}\n\nconst writeApiKey = \"DXBW5KQCZE5SOT2J\";\n\nconst params = new URLSearchParams({\n  api_key: writeApiKey,\n  field1: msg.payload.temp ?? \"\",\n  field2: msg.payload.hum ?? \"\",\n  field3: msg.payload.fill ?? \"\",\n  field4: msg.payload.gas ?? \"\"\n});\n\nmsg.url = \"https://api.thingspeak.com/update?\" + params.toString();\nreturn msg;",
+        "func": "if (!msg.payload) {\n  return null;\n}\n\nconst writeApiKey = \"FA2FNBWLGLVFS33F\";\n\nconst params = new URLSearchParams({\n  api_key: writeApiKey,\n  field1: msg.payload.temp ?? \"\",\n  field2: msg.payload.hum ?? \"\",\n  field3: msg.payload.fill ?? \"\",\n  field4: msg.payload.gas ?? \"\"\n});\n\nmsg.url = \"https://api.thingspeak.com/update?\" + params.toString();\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -354,7 +355,8 @@
         "y": 420,
         "wires": [
             [
-                "fd669c812622dfc3"
+                "fd669c812622dfc3",
+                "link_out_alertcfg_to_email"
             ]
         ]
     },
@@ -492,8 +494,8 @@
         "styleRounded": true,
         "styleGlow": false,
         "className": "",
-        "x": 650,
-        "y": 240,
+        "x": 690,
+        "y": 220,
         "wires": [
             []
         ]
@@ -777,7 +779,7 @@
         "type": "function",
         "z": "d96316fa303e562c",
         "name": "api-call-setup",
-        "func": "const CHANNEL_ID = \"3606990\";\nconst READ_API_KEY = \"YOUR_READ_API_KEY\";\n\nconst ALLOWED_FIELDS = {\n  fill: \"field3\",\n  temp: \"field1\",\n  hum: \"field2\",\n  gas: \"field4\"\n};\n\nconst req = (typeof msg.payload === \"object\" && msg.payload !== null) ? msg.payload : {};\nconst metric = ALLOWED_FIELDS[req.metric] ? req.metric : \"fill\";\nconst field = ALLOWED_FIELDS[req.field] ? req.field : ALLOWED_FIELDS[metric];\n\nconst now = new Date();\nconst endIso = req.end || now.toISOString();\nconst startIso = req.start || new Date(now.getTime() - 6 * 3600 * 1000).toISOString();\n\nconst resultsMap = {\n  \"1h\": 240,\n  \"6h\": 500,\n  \"24h\": 1000,\n  \"7d\": 2000\n};\nconst results = resultsMap[req.range] || 500;\n\nconst params = new URLSearchParams({\n  start: startIso,\n  end: endIso,\n  results: String(results)\n});\nif (READ_API_KEY) {\n  params.set(\"api_key\", READ_API_KEY);\n}\n\nmsg.url = \"https://api.thingspeak.com/channels/\" + CHANNEL_ID + \"/feeds.json?\" + params.toString();\nmsg.method = \"GET\";\nmsg.metric = metric;\nmsg.field = field;\nreturn msg;",
+        "func": "const CHANNEL_ID = \"3611563\";\nconst READ_API_KEY = \"I2WLU3OM41CQW1R4\";\n\nconst ALLOWED_FIELDS = {\n  fill: \"field3\",\n  temp: \"field1\",\n  hum: \"field2\",\n  gas: \"field4\"\n};\n\nconst req = (typeof msg.payload === \"object\" && msg.payload !== null) ? msg.payload : {};\nconst metric = ALLOWED_FIELDS[req.metric] ? req.metric : \"fill\";\nconst field = ALLOWED_FIELDS[req.field] ? req.field : ALLOWED_FIELDS[metric];\n\nconst now = new Date();\nconst endIso = req.end || now.toISOString();\nconst startIso = req.start || new Date(now.getTime() - 6 * 3600 * 1000).toISOString();\n\nconst resultsMap = {\n  \"1h\": 240,\n  \"6h\": 500,\n  \"24h\": 1000,\n  \"7d\": 2000\n};\nconst results = resultsMap[req.range] || 500;\n\nconst params = new URLSearchParams({\n  start: startIso,\n  end: endIso,\n  results: String(results)\n});\nif (READ_API_KEY) {\n  params.set(\"api_key\", READ_API_KEY);\n}\n\nmsg.url = \"https://api.thingspeak.com/channels/\" + CHANNEL_ID + \"/feeds.json?\" + params.toString();\nmsg.method = \"GET\";\nmsg.metric = metric;\nmsg.field = field;\nreturn msg;",
         "outputs": 1,
         "timeout": 0,
         "noerr": 0,
@@ -874,5 +876,217 @@
                 "3ff91a36e6971e40"
             ]
         ]
+    },
+    {
+        "id": "link_out_metrics_to_email",
+        "type": "link out",
+        "z": "d96316fa303e562c",
+        "name": "to-email-alert-metrics",
+        "mode": "link",
+        "links": [
+            "link_in_metrics_email"
+        ],
+        "x": 565,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "link_out_alertcfg_to_email",
+        "type": "link out",
+        "z": "d96316fa303e562c",
+        "name": "to-email-alert-config",
+        "mode": "link",
+        "links": [
+            "link_in_alertcfg_email"
+        ],
+        "x": 845,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "tab_email_alert",
+        "type": "tab",
+        "label": "email-alert",
+        "disabled": false,
+        "info": "Task 9: Cảnh báo qua Email (Brevo SMTP) khi thùng gần đầy/đầy hoặc bất thường khí gas/nhiệt độ/độ ẩm.",
+        "env": []
+    },
+    {
+        "id": "inject_init_email_defaults",
+        "type": "inject",
+        "z": "tab_email_alert",
+        "name": "init-email-defaults",
+        "props": [
+            {
+                "p": "payload"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": true,
+        "onceDelay": 0.2,
+        "topic": "",
+        "payload": "init",
+        "payloadType": "str",
+        "x": 150,
+        "y": 80,
+        "wires": [
+            [
+                "fn_init_email_defaults"
+            ]
+        ]
+    },
+    {
+        "id": "fn_init_email_defaults",
+        "type": "function",
+        "z": "tab_email_alert",
+        "name": "email-settings (Brevo)",
+        "func": "// === CẤU HÌNH EMAIL CẢNH BÁO (BREVO SMTP) ===\n// Đổi senderEmail thành email đã xác thực trong Brevo (Senders & IP)\n// Đổi defaultRecipients thành email nhận cảnh báo (cách nhau bằng dấu phẩy)\nconst emailConfig = {\n  senderEmail: \"your-verified-sender@example.com\",\n  defaultRecipients: \"recipient@example.com\",\n  cooldownSeconds: 300, // Chống spam: 300s (5 phút); khi demo có thể giảm xuống 30 hoặc 60\n  fillWarningOffset: 10 // Cảnh báo gần đầy khi fill >= (ngưỡng đầy - 10%)\n};\n\nif (!global.get(\"smartbin_email_config\")) {\n  global.set(\"smartbin_email_config\", emailConfig);\n}\n\nif (!global.get(\"smartbin_alert_config\")) {\n  global.set(\"smartbin_alert_config\", {\n    alertEnabled: true,\n    buzzerEnabled: true,\n    rules: {\n      fill: { enabled: true, threshold: 80 },\n      gas: { enabled: true, threshold: 1800 },\n      temp: { enabled: false, threshold: 45 },\n      hum: { enabled: false, threshold: 85 }\n    }\n  });\n}\n\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Email config ready\" });\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 390,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "link_in_alertcfg_email",
+        "type": "link in",
+        "z": "tab_email_alert",
+        "name": "from-alert-config",
+        "links": [
+            "link_out_alertcfg_to_email"
+        ],
+        "x": 115,
+        "y": 160,
+        "wires": [
+            [
+                "fn_sync_alert_config"
+            ]
+        ]
+    },
+    {
+        "id": "fn_sync_alert_config",
+        "type": "function",
+        "z": "tab_email_alert",
+        "name": "sync-alert-config",
+        "func": "if (msg.topic === \"smartbin/cmd/alert_config\" && msg.config) {\n  global.set(\"smartbin_alert_config\", msg.config);\n  node.status({\n    fill: msg.config.alertEnabled ? \"green\" : \"grey\",\n    shape: \"dot\",\n    text: msg.config.alertEnabled ? \"Alert ON (synced)\" : \"Alert OFF\"\n  });\n}\nreturn null;",
+        "outputs": 0,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 330,
+        "y": 160,
+        "wires": []
+    },
+    {
+        "id": "link_in_metrics_email",
+        "type": "link in",
+        "z": "tab_email_alert",
+        "name": "from-metrics-telemetry",
+        "links": [
+            "link_out_metrics_to_email"
+        ],
+        "x": 115,
+        "y": 260,
+        "wires": [
+            [
+                "fn_evaluate_email_alert"
+            ]
+        ]
+    },
+    {
+        "id": "fn_evaluate_email_alert",
+        "type": "function",
+        "z": "tab_email_alert",
+        "name": "check-alert-and-cooldown",
+        "func": "const p = msg.payload;\nif (!p || typeof p !== \"object\") return null;\n\nconst alertCfg = global.get(\"smartbin_alert_config\") || {\n  alertEnabled: true,\n  rules: {\n    fill: { enabled: true, threshold: 80 },\n    gas: { enabled: true, threshold: 1800 },\n    temp: { enabled: false, threshold: 45 },\n    hum: { enabled: false, threshold: 85 }\n  }\n};\n\nif (!alertCfg.alertEnabled) {\n  node.status({ fill: \"grey\", shape: \"ring\", text: \"Alert disabled\" });\n  return null;\n}\n\nconst emailCfg = global.get(\"smartbin_email_config\") || {\n  senderEmail: \"your-verified-sender@example.com\",\n  defaultRecipients: \"recipient@example.com\",\n  cooldownSeconds: 300,\n  fillWarningOffset: 10\n};\n\nconst cooldownMs = Math.max(10, Number(emailCfg.cooldownSeconds || 300)) * 1000;\nconst warnOffset = Number(emailCfg.fillWarningOffset ?? 10);\nconst rules = alertCfg.rules || {};\n\nconst state = flow.get(\"email_alert_state\") || { lastSent: {}, active: {} };\nconst now = Date.now();\nconst triggered = [];\n\n// 1. Kiểm tra độ đầy (Gần đầy vs Đầy)\nif (rules.fill?.enabled && typeof p.fill === \"number\") {\n  const fullTh = Number(rules.fill.threshold);\n  const warnTh = Math.max(20, fullTh - warnOffset);\n  if (p.fill >= fullTh) {\n    triggered.push({ key: \"fill_full\", level: \"CRITICAL\", label: `Thùng rác ĐẦY (${p.fill}% >= ${fullTh}%)` });\n    state.active.fill_full = true;\n    state.active.fill_warn = true;\n  } else if (p.fill >= warnTh) {\n    triggered.push({ key: \"fill_warn\", level: \"WARNING\", label: `Thùng rác GẦN ĐẦY (${p.fill}% >= ${warnTh}%)` });\n    state.active.fill_warn = true;\n    if (p.fill < fullTh - 5) state.active.fill_full = false;\n  } else if (p.fill < warnTh - 5) {\n    state.active.fill_warn = false;\n    state.active.fill_full = false;\n  }\n}\n\n// 2. Kiểm tra khí gas / khói\nif (rules.gas?.enabled && typeof p.gas === \"number\") {\n  const gasTh = Number(rules.gas.threshold);\n  if (p.gas >= gasTh) {\n    triggered.push({ key: \"gas_high\", level: \"CRITICAL\", label: `Khí gas / khói bất thường (${p.gas} >= ${gasTh} ADC)` });\n    state.active.gas_high = true;\n  } else if (p.gas < gasTh - 100) {\n    state.active.gas_high = false;\n  }\n}\n\n// 3. Kiểm tra nhiệt độ\nif (rules.temp?.enabled && typeof p.temp === \"number\") {\n  const tempTh = Number(rules.temp.threshold);\n  if (p.temp >= tempTh) {\n    triggered.push({ key: \"temp_high\", level: \"CRITICAL\", label: `Nhiệt độ cao (${p.temp}°C >= ${tempTh}°C)` });\n    state.active.temp_high = true;\n  } else if (p.temp < tempTh - 3) {\n    state.active.temp_high = false;\n  }\n}\n\n// 4. Kiểm tra độ ẩm\nif (rules.hum?.enabled && typeof p.hum === \"number\") {\n  const humTh = Number(rules.hum.threshold);\n  if (p.hum >= humTh) {\n    triggered.push({ key: \"hum_high\", level: \"WARNING\", label: `Độ ẩm cao (${p.hum}% >= ${humTh}%)` });\n    state.active.hum_high = true;\n  } else if (p.hum < humTh - 5) {\n    state.active.hum_high = false;\n  }\n}\n\nflow.set(\"email_alert_state\", state);\n\nif (triggered.length === 0) {\n  node.status({ fill: \"green\", shape: \"dot\", text: \"Normal\" });\n  return null;\n}\n\nconst toSend = triggered.filter(item => {\n  const prev = state.lastSent[item.key] || 0;\n  return (now - prev) >= cooldownMs;\n});\n\nif (toSend.length === 0) {\n  node.status({ fill: \"yellow\", shape: \"ring\", text: \"In cooldown\" });\n  return null;\n}\n\ntoSend.forEach(item => { state.lastSent[item.key] = now; });\nflow.set(\"email_alert_state\", state);\n\nconst dbRecipients = global.get(\"smartbin_alert_recipients\");\nconst recipients = (Array.isArray(dbRecipients) && dbRecipients.length > 0)\n  ? dbRecipients.join(\",\")\n  : emailCfg.defaultRecipients;\n\nconst hasCritical = toSend.some(i => i.level === \"CRITICAL\");\nconst timeStr = new Date(now).toLocaleString(\"vi-VN\", { timeZone: \"Asia/Ho_Chi_Minh\" });\nconst reasonsHtml = toSend.map(i => `<li><b>[${i.level}]</b> ${i.label}</li>`).join(\"\");\n\nconst htmlBody = `\n  <div style=\"font-family: Arial, sans-serif; max-width: 560px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;\">\n    <div style=\"background: ${hasCritical ? \"#dc2626\" : \"#d97706\"}; color: #fff; padding: 16px 20px;\">\n      <h2 style=\"margin: 0; font-size: 18px;\">${hasCritical ? \"🚨 CẢNH BÁO KHẨN CẤP\" : \"⚠️ CẢNH BÁO\"} — Smart Waste Bin</h2>\n      <p style=\"margin: 4px 0 0; font-size: 12px; opacity: 0.9;\">Thời gian: ${timeStr}</p>\n    </div>\n    <div style=\"padding: 18px 20px; color: #0f172a;\">\n      <p style=\"margin-top: 0;\">Hệ thống phát hiện các trạng thái bất thường sau:</p>\n      <ul style=\"padding-left: 20px; line-height: 1.6;\">${reasonsHtml}</ul>\n      <h3 style=\"font-size: 14px; margin: 16px 0 8px;\">Thông số cảm biến hiện tại</h3>\n      <table style=\"width: 100%; border-collapse: collapse; font-size: 13px;\">\n        <tr><td style=\"padding: 6px; border-bottom: 1px solid #e2e8f0;\">Độ đầy thùng</td><td style=\"padding: 6px; border-bottom: 1px solid #e2e8f0; font-weight: bold;\">${p.fill ?? \"--\"} %</td></tr>\n        <tr><td style=\"padding: 6px; border-bottom: 1px solid #e2e8f0;\">Khí Gas / Khói</td><td style=\"padding: 6px; border-bottom: 1px solid #e2e8f0; font-weight: bold;\">${p.gas ?? \"--\"} ADC</td></tr>\n        <tr><td style=\"padding: 6px; border-bottom: 1px solid #e2e8f0;\">Nhiệt độ</td><td style=\"padding: 6px; border-bottom: 1px solid #e2e8f0; font-weight: bold;\">${p.temp ?? \"--\"} °C</td></tr>\n        <tr><td style=\"padding: 6px;\">Độ ẩm</td><td style=\"padding: 6px; font-weight: bold;\">${p.hum ?? \"--\"} %</td></tr>\n      </table>\n      <p style=\"margin-top: 16px; font-size: 12px; color: #64748b;\">Vui lòng kiểm tra Dashboard để xử lý kịp thời.</p>\n    </div>\n  </div>\n`;\n\nnode.status({ fill: \"red\", shape: \"dot\", text: \"Sending: \" + toSend.map(i => i.key).join(\",\") });\n\nreturn {\n  to: recipients,\n  from: emailCfg.senderEmail,\n  topic: `[Smart Waste Bin] ${hasCritical ? \"CẢNH BÁO KHẨN\" : \"Cảnh báo\"}: ${toSend[0].label}`,\n  payload: htmlBody\n};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 360,
+        "y": 260,
+        "wires": [
+            [
+                "email_out_brevo",
+                "debug_email_sent"
+            ]
+        ]
+    },
+    {
+        "id": "email_out_brevo",
+        "type": "e-mail",
+        "z": "tab_email_alert",
+        "server": "smtp-relay.brevo.com",
+        "port": "587",
+        "authtype": "BASIC",
+        "saslformat": true,
+        "token": "oauth2Response.access_token",
+        "secure": false,
+        "tls": true,
+        "name": "brevo-smtp-email",
+        "dname": "brevo-smtp-email",
+        "x": 650,
+        "y": 260,
+        "wires": []
+    },
+    {
+        "id": "debug_email_sent",
+        "type": "debug",
+        "z": "tab_email_alert",
+        "name": "log-email-alert",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "topic",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 320,
+        "wires": []
+    },
+    {
+        "id": "catch_email_error",
+        "type": "catch",
+        "z": "tab_email_alert",
+        "name": "catch-email-error",
+        "scope": [
+            "email_out_brevo"
+        ],
+        "uncaught": false,
+        "x": 340,
+        "y": 380,
+        "wires": [
+            [
+                "debug_email_error"
+            ]
+        ]
+    },
+    {
+        "id": "debug_email_error",
+        "type": "debug",
+        "z": "tab_email_alert",
+        "name": "log-email-error",
+        "active": true,
+        "tosidebar": true,
+        "console": true,
+        "tostatus": false,
+        "complete": "error",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 640,
+        "y": 380,
+        "wires": []
     }
 ]
