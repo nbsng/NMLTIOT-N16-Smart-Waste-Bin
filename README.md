@@ -3,20 +3,20 @@
 Tài liệu hướng dẫn triển khai và vận hành toàn bộ hệ thống giám sát thùng rác thông minh, kết hợp **telemetry real-time qua MQTT**, **theo dõi trạng thái kết nối toàn cục (`global.smartbin_connected`)**, và **truy vấn lịch sử theo khoảng thời gian từ ThingSpeak** trên **Node-RED Dashboard 2.0**, cùng **chatbot Gemini** để hỏi trạng thái và lịch sử cảm biến.
 
 
-## Chạy thử trên máy khác từ nhánh Thang
+## Chạy thử trên máy khác từ nhánh main
 
 ### 1. Lấy mã nguồn và cài thư viện
 
 Máy cần Node.js và npm, Node-RED, Mosquitto và ngrok. Flow được kiểm thử với Node-RED 5.0.9 và Dashboard 2.0 phiên bản 1.36.0.
 
 ```powershell
-git clone --branch Thang https://github.com/nbsng/NMLTIOT-N16-Smart-Waste-Bin.git
+git clone --branch main https://github.com/nbsng/NMLTIOT-N16-Smart-Waste-Bin.git
 cd NMLTIOT-N16-Smart-Waste-Bin
 npm install -g node-red@5.0.9
 npm ci
 ```
 
-Nếu đã clone repo, dùng `git fetch origin` rồi `git switch Thang` và chạy `npm ci`.
+Nếu đã clone repo, dùng `git fetch origin` rồi `git switch main` và chạy `npm ci`.
 
 ### 2. Chuẩn bị ThingSpeak và Gemini
 
@@ -114,6 +114,12 @@ Nếu Gemini báo HTTP 429, kiểm tra hạn mức project trong AI Studio. Nế
 
 API key và authtoken được nhập trên từng máy. `flows_cred.json`, file `.env`, cấu hình và trạng thái runtime được `.gitignore` loại khỏi các commit mới. Khóa từng có trong các commit cũ vẫn tồn tại trong lịch sử Git; chủ khóa có thể thu hồi và tạo khóa thay thế khi cần.
 
+
+## Chức năng 12 — Python AI/DS
+
+Phân tích lịch sử độ đầy từ ThingSpeak bằng Pandas và Scikit-learn, tính tốc độ tăng, dự đoán thời điểm đầy và đánh dấu bất thường bằng Isolation Forest. Kết quả hiển thị tại `/dashboard/analytics`. Dịch vụ Python chạy ở cổng 5001.
+
+Xem [hướng dẫn triển khai, demo và giải thích mô hình](analytics/README.md). Nếu đang dùng Node-RED phiên bản cũ, import thêm `analytics/analytics-flow.json` sau khi chạy dịch vụ Python.
 
 ---
 

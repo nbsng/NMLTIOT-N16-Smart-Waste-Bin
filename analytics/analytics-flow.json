@@ -1,0 +1,215 @@
+[
+    {
+        "id": "smartbin_ds_tab",
+        "type": "tab",
+        "label": "AI-DS Python",
+        "disabled": false,
+        "info": "Chức năng 12. Chạy analytics/service.py để đọc ThingSpeak, hồi quy tuyến tính và phát hiện bất thường."
+    },
+    {
+        "id": "smartbin_ds_page",
+        "type": "ui-page",
+        "name": "Phân tích & dự đoán",
+        "ui": "4fa8eec6d19df188",
+        "path": "/analytics",
+        "icon": "chart-timeline-variant",
+        "layout": "grid",
+        "theme": "8360396082f90f8e",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "6"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 4,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "smartbin_ds_group",
+        "type": "ui-group",
+        "name": "Dự đoán độ đầy",
+        "page": "smartbin_ds_page",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "smartbin_ds_ui",
+        "type": "ui-template",
+        "z": "smartbin_ds_tab",
+        "group": "smartbin_ds_group",
+        "page": "",
+        "ui": "",
+        "name": "Kết quả Python AI-DS",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "head": "",
+        "format": "<template>\n  <section class=\"ds-compact\" aria-label=\"Dự đoán và phát hiện bất thường\">\n    <header class=\"ds-heading\"><span aria-hidden=\"true\">↗</span><h2>Dự đoán & phát hiện bất thường</h2></header>\n    <p v-if=\"analysis?.source === 'demo'\" class=\"ds-demo\"><strong>Dữ liệu mô phỏng</strong> · {{ analysis.demo_description }}</p>\n    <div class=\"ds-row\">\n      <span class=\"ds-row-icon ds-blue\" aria-hidden=\"true\">▦</span>\n      <span>Dự kiến đầy</span>\n      <strong :class=\"['ds-chip', analysis?.forecast.status === 'ready' ? 'ds-chip-blue' : 'ds-chip-muted']\">{{ forecastLabel }}</strong>\n    </div>\n    <div class=\"ds-row\">\n      <span class=\"ds-row-icon ds-amber\" aria-hidden=\"true\">⚠</span>\n      <span>Bất thường mức đầy</span>\n      <strong :class=\"['ds-chip', analysis?.anomalies.count ? 'ds-chip-amber' : 'ds-chip-muted']\">{{ fillAnomalyLabel }}</strong>\n    </div>\n    <div class=\"ds-row\">\n      <span class=\"ds-row-icon ds-muted\" aria-hidden=\"true\">△</span>\n      <span>Khói / khí gas</span>\n      <strong class=\"ds-chip ds-chip-muted\" title=\"Dịch vụ Python hiện phân tích lịch sử độ đầy\">Chưa phân tích</strong>\n    </div>\n    <p v-if=\"problem\" class=\"ds-feedback ds-error\" role=\"alert\">{{ problem }}</p>\n    <p v-else-if=\"analysis && analysis.forecast.status !== 'ready' && analysis.forecast.status !== 'already_full'\" class=\"ds-feedback\" role=\"status\">{{ analysis.forecast.message }}</p>\n    <footer class=\"ds-footer\">\n      <small>{{ analysis ? \"Cập nhật \" + date(analysis.generated_at) : \"Tự cập nhật mỗi 60 giây\" }}</small>\n      <button @click=\"refresh\" :disabled=\"busy\">{{ busy ? \"Đang cập nhật...\" : \"↻ Cập nhật\" }}</button>\n    </footer>\n    <details v-if=\"analysis\" class=\"ds-details\">\n      <summary>Chi tiết phân tích</summary>\n      <dl>\n        <dt>Độ đầy gần nhất</dt><dd>{{ number(analysis.latest?.fill_percent) }}%</dd>\n        <dt>Lần đo gần nhất</dt><dd>{{ date(analysis.latest?.at) }}</dd>\n        <dt>Tốc độ tăng</dt><dd>{{ number(analysis.forecast.rate_points_per_hour) }} điểm phần trăm/giờ</dd>\n        <dt>Thời gian còn lại</dt><dd>{{ number(analysis.forecast.minutes_until_full) }} phút</dd>\n        <dt>Mẫu hợp lệ / đã đọc</dt><dd>{{ analysis.quality.valid }} / {{ analysis.quality.received }}</dd>\n        <dt>Mẫu huấn luyện</dt><dd>{{ analysis.model.training_samples }}</dd>\n        <dt>R² trên dữ liệu khớp</dt><dd>{{ number(analysis.model.r2_fit, 3) }}</dd>\n        <dt>MAE kiểm tra</dt><dd>{{ number(analysis.model.holdout_mae_points) }} điểm phần trăm</dd>\n        <dt>Lần giảm từ 20 điểm</dt><dd>{{ analysis.possible_emptying.count }}</dd>\n      </dl>\n      <p class=\"ds-feedback\">Phân tích lịch sử 24 giờ. Thời điểm đầy giả định tốc độ tăng gần đây tiếp tục. Các điểm bất thường cần đối chiếu thực tế.</p>\n      <div v-if=\"analysis.anomalies.recent.length\" class=\"ds-table-wrap\">\n        <table><thead><tr><th>Thời điểm</th><th>Độ đầy</th><th>Thay đổi</th></tr></thead>\n          <tbody><tr v-for=\"row in analysis.anomalies.recent\" :key=\"row.at\"><td>{{ date(row.at) }}</td><td>{{ number(row.fill_percent) }}%</td><td>{{ number(row.delta_points) }} điểm</td></tr></tbody>\n        </table>\n      </div>\n    </details>\n  </section>\n</template>\n<script>\nexport default {\n  data() { return { analysis: null, problem: \"\", busy: false, timerId: null }; },\n  computed: {\n    forecastLabel() {\n      const forecast = this.analysis?.forecast;\n      if (!forecast) return \"Đang chờ dữ liệu\";\n      if (forecast.status === \"ready\") return this.date(forecast.full_at);\n      if (forecast.status === \"already_full\") return \"Thùng đã đầy\";\n      const labels = {\n        insufficient_data: \"Chưa đủ dữ liệu\",\n        stale_data: \"Dữ liệu đã cũ\",\n        flat_or_decreasing: \"Xu hướng chưa tăng rõ\",\n        unreliable: \"Cần thêm dữ liệu\",\n        forecast_too_far: \"Ngoài khoảng 12 giờ\"\n      };\n      return labels[forecast.status] || \"Chưa có dự đoán\";\n    },\n    fillAnomalyLabel() {\n      const anomaly = this.analysis?.anomalies;\n      if (!anomaly || anomaly.status !== \"ready\") return \"Chưa đủ dữ liệu\";\n      return anomaly.count ? anomaly.count + \" điểm cần kiểm tra\" : \"Chưa phát hiện\";\n    }\n  },\n  watch: {\n    msg(value) {\n      if (!value || value.topic !== \"smartbin/analytics/reply\") return;\n      clearTimeout(this.timerId);\n      this.timerId = null;\n      this.busy = false;\n      this.problem = value.payload.error || \"\";\n      this.analysis = value.payload.analysis || null;\n    }\n  },\n  unmounted() { clearTimeout(this.timerId); },\n  methods: {\n    number(value, digits = 1) {\n      return typeof value === \"number\" && Number.isFinite(value) ? value.toLocaleString(\"vi-VN\", { maximumFractionDigits: digits }) : \"--\";\n    },\n    date(value) {\n      return value ? new Date(value).toLocaleString(\"vi-VN\", { timeZone: \"Asia/Ho_Chi_Minh\", day: \"2-digit\", month: \"2-digit\", year: \"numeric\", hour: \"2-digit\", minute: \"2-digit\" }) : \"--\";\n    },\n    refresh() {\n      if (this.busy) return;\n      this.busy = true;\n      this.send({ topic: \"smartbin/analytics/refresh\" });\n      this.timerId = setTimeout(() => {\n        this.busy = false;\n        this.problem = \"Quá thời gian chờ. Kiểm tra dịch vụ Python rồi thử lại.\";\n      }, 30000);\n    }\n  }\n};\n</script>\n<style scoped>\n.ds-compact { max-width:560px; padding:18px; border:1px solid #d9e0e8; border-radius:10px; background:#fff; color:#182534; font-size:14px; }\n.ds-demo { margin:0 0 12px; padding:8px 10px; border-radius:6px; background:#fff4d6; color:#7a4a00; font-size:12px; line-height:1.5; }\n.ds-heading { display:flex; align-items:center; gap:8px; margin-bottom:16px; }\n.ds-heading h2 { margin:0; font-size:16px; line-height:1.4; font-weight:700; }\n.ds-heading > span { font-size:20px; }\n.ds-row { display:grid; grid-template-columns:18px minmax(110px,1fr) auto; align-items:center; gap:8px; margin:12px 0; }\n.ds-row-icon { font-size:17px; text-align:center; }\n.ds-blue { color:#2879bb; } .ds-amber { color:#ad6900; } .ds-muted { color:#64748b; }\n.ds-chip { padding:4px 8px; border-radius:5px; font-size:12px; font-weight:600; text-align:right; line-height:1.4; }\n.ds-chip-blue { background:#e0f0ff; color:#184f7b; }\n.ds-chip-muted { background:#f1f5f9; color:#475569; }\n.ds-chip-amber { background:#fff2d7; color:#8a5300; }\n.ds-feedback { margin:12px 0 0; font-size:12px; line-height:1.6; color:#64748b; }\n.ds-error { color:#b42318; }\n.ds-footer { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:16px; }\n.ds-footer small { font-size:11px; color:#64748b; }\nbutton { padding:6px 10px; color:#1d64a0; border:1px solid #cbddec; border-radius:6px; font-size:12px; background:#f8fbff; cursor:pointer; }\nbutton:disabled { opacity:.55; cursor:wait; }\n.ds-details { margin-top:12px; border-top:1px solid #e2e8f0; padding-top:10px; font-size:12px; }\nsummary { color:#475569; cursor:pointer; }\ndl { display:grid; grid-template-columns:1fr 1fr; gap:8px 12px; margin-top:12px; }\ndd { margin:0; text-align:right; overflow-wrap:anywhere; }\n.ds-table-wrap { overflow-x:auto; margin-top:10px; }\ntable { width:100%; border-collapse:collapse; white-space:nowrap; } th, td { padding:7px; text-align:left; border-bottom:1px solid #e2e8f0; }\n@media(max-width:420px) { .ds-compact { padding:12px; } .ds-row { grid-template-columns:16px minmax(0,1fr); } .ds-chip { grid-column:2; justify-self:start; text-align:left; } }\n</style>",
+        "storeOutMessages": false,
+        "passthru": false,
+        "resendOnRefresh": true,
+        "templateScope": "local",
+        "className": "",
+        "x": 190,
+        "y": 160,
+        "wires": [
+            [
+                "smartbin_ds_prepare"
+            ]
+        ]
+    },
+    {
+        "id": "smartbin_ds_tick",
+        "type": "inject",
+        "z": "smartbin_ds_tab",
+        "name": "Phân tích mỗi 60 giây",
+        "props": [
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "60",
+        "crontab": "",
+        "once": true,
+        "onceDelay": "2",
+        "topic": "smartbin/analytics/refresh",
+        "x": 190,
+        "y": 80,
+        "wires": [
+            [
+                "smartbin_ds_prepare"
+            ]
+        ]
+    },
+    {
+        "id": "smartbin_ds_prepare",
+        "type": "function",
+        "z": "smartbin_ds_tab",
+        "name": "Gọi dịch vụ Python",
+        "func": "if (msg.topic !== \"smartbin/analytics/refresh\") return null;\nmsg.url = \"http://127.0.0.1:5001/predict?hours=24\";\nmsg.headers = {};\nmsg.payload = \"\";\nmsg.requestTimeout = 25000;\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 460,
+        "y": 120,
+        "wires": [
+            [
+                "smartbin_ds_http"
+            ]
+        ]
+    },
+    {
+        "id": "smartbin_ds_http",
+        "type": "http request",
+        "z": "smartbin_ds_tab",
+        "name": "Python /predict",
+        "method": "GET",
+        "ret": "obj",
+        "paytoqs": "ignore",
+        "url": "",
+        "tls": "",
+        "persist": false,
+        "proxy": "",
+        "insecureHTTPParser": false,
+        "authType": "",
+        "senderr": true,
+        "headers": [],
+        "x": 710,
+        "y": 120,
+        "wires": [
+            [
+                "smartbin_ds_parse"
+            ]
+        ]
+    },
+    {
+        "id": "smartbin_ds_parse",
+        "type": "function",
+        "z": "smartbin_ds_tab",
+        "name": "Chuẩn hóa kết quả",
+        "func": "const body = msg.payload;\nconst ok = Number(msg.statusCode) === 200 && body && body.forecast && body.quality;\nreturn {\n    topic: \"smartbin/analytics/reply\",\n    payload: ok ? { analysis: body } : { error: body?.error || \"Dịch vụ Python chưa trả về dữ liệu hợp lệ.\" }\n};",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 120,
+        "wires": [
+            [
+                "smartbin_ds_ui"
+            ]
+        ]
+    },
+    {
+        "id": "smartbin_ds_catch",
+        "type": "catch",
+        "z": "smartbin_ds_tab",
+        "name": "Lỗi dịch vụ Python",
+        "scope": [
+            "smartbin_ds_http",
+            "smartbin_ds_prepare",
+            "smartbin_ds_parse"
+        ],
+        "uncaught": false,
+        "x": 190,
+        "y": 280,
+        "wires": [
+            [
+                "smartbin_ds_error"
+            ]
+        ]
+    },
+    {
+        "id": "smartbin_ds_error",
+        "type": "function",
+        "z": "smartbin_ds_tab",
+        "name": "Thông báo lỗi Python",
+        "func": "return { topic: \"smartbin/analytics/reply\", payload: { error: \"Chưa kết nối được dịch vụ Python. Chạy analytics/service.py trên cổng 5001.\" } };",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 480,
+        "y": 280,
+        "wires": [
+            [
+                "smartbin_ds_ui"
+            ]
+        ]
+    }
+]

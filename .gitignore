@@ -41,3 +41,8 @@ settings.js
 lib/
 .env.*
 !.env.example
+
+# Python analytics runtime
+__pycache__/
+*.py[cod]
+.venv/

@@ -1,6 +1,6 @@
 {
     "name": "NMLTIOT-N16-Smart-Waste-Bin",
-    "description": "Smart Waste Bin dashboard, ThingSpeak history and Gemini chatbot",
+    "description": "Smart Waste Bin dashboard, Gemini chatbot and Python fill-level analytics",
     "version": "0.0.1",
     "dependencies": {
         "@flowfuse/node-red-dashboard": "1.36.0"
