@@ -23,6 +23,29 @@
         "info": "Chức năng 10, dùng Google Gemini Free Tier. Cấu hình GEMINI_API_KEY, GEMINI_MODEL, THINGSPEAK_CHANNEL_ID và THINGSPEAK_READ_API_KEY trước khi chạy Node-RED."
     },
     {
+        "id": "smartbin_ds_tab",
+        "type": "tab",
+        "label": "AI-DS Python",
+        "disabled": false,
+        "info": "Chức năng 12. Chạy analytics/service.py để đọc ThingSpeak, hồi quy tuyến tính và phát hiện bất thường."
+    },
+    {
+        "id": "tab_email_alert",
+        "type": "tab",
+        "label": "email-alert",
+        "disabled": false,
+        "info": "Task 9: Cảnh báo qua Email (Gmail SMTP + App Password) khi thùng gần đầy/đầy hoặc bất thường khí gas/nhiệt độ/độ ẩm.",
+        "env": []
+    },
+    {
+        "id": "tab_auth_service",
+        "type": "tab",
+        "label": "auth-service",
+        "disabled": false,
+        "info": "Task 11: Đăng nhập, phân quyền RBAC (user/admin) và quản lý tài khoản dùng Supabase PostgreSQL.",
+        "env": []
+    },
+    {
         "id": "4fa8eec6d19df188",
         "type": "ui-base",
         "name": "My Dashboard",
@@ -344,6 +367,120 @@
         "type": "ui-group",
         "name": "Chatbot",
         "page": "gchat_page",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "306f7808914f452f",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "@flowfuse/node-red-dashboard": "1.36.0"
+        }
+    },
+    {
+        "id": "smartbin_ds_page",
+        "type": "ui-page",
+        "name": "Phân tích & dự đoán",
+        "ui": "4fa8eec6d19df188",
+        "path": "/analytics",
+        "icon": "chart-timeline-variant",
+        "layout": "grid",
+        "theme": "8360396082f90f8e",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "6"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 4,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "smartbin_ds_group",
+        "type": "ui-group",
+        "name": "Dự đoán độ đầy",
+        "page": "smartbin_ds_page",
+        "width": "12",
+        "height": "1",
+        "order": 1,
+        "showTitle": false,
+        "className": "",
+        "visible": "true",
+        "disabled": "false",
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "ui_page_account",
+        "type": "ui-page",
+        "name": "Tài khoản & Quản trị",
+        "ui": "4fa8eec6d19df188",
+        "path": "/account",
+        "icon": "account-lock",
+        "layout": "grid",
+        "theme": "8360396082f90f8e",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": "0",
+                "cols": "3"
+            },
+            {
+                "name": "Tablet",
+                "px": "576",
+                "cols": "6"
+            },
+            {
+                "name": "Small Desktop",
+                "px": "768",
+                "cols": "6"
+            },
+            {
+                "name": "Desktop",
+                "px": "1024",
+                "cols": "12"
+            }
+        ],
+        "tabs": [],
+        "order": 3,
+        "className": "",
+        "visible": true,
+        "disabled": false
+    },
+    {
+        "id": "ui_group_account",
+        "type": "ui-group",
+        "name": "Đăng nhập & Quản trị",
+        "page": "ui_page_account",
         "width": "12",
         "height": "1",
         "order": 1,
@@ -1103,6 +1240,72 @@
         ]
     },
     {
+        "id": "link_out_metrics_to_email",
+        "type": "link out",
+        "z": "d96316fa303e562c",
+        "name": "to-email-alert-metrics",
+        "mode": "link",
+        "links": [
+            "link_in_metrics_email"
+        ],
+        "x": 565,
+        "y": 400,
+        "wires": []
+    },
+    {
+        "id": "link_out_alertcfg_to_email",
+        "type": "link out",
+        "z": "d96316fa303e562c",
+        "name": "to-email-alert-config",
+        "mode": "link",
+        "links": [
+            "link_in_alertcfg_email"
+        ],
+        "x": 845,
+        "y": 460,
+        "wires": []
+    },
+    {
+        "id": "fn_role_guard_alert",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "role-guard (admin)",
+        "func": "const sessions = global.get(\"smartbin_sessions\") || {};\nconst sid = msg._client && msg._client.socketId;\nconst sess = sid ? sessions[sid] : null;\nif (!sess || !sess.authenticated || sess.role !== \"admin\") {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked: Admin only\" });\n  node.warn(\"Blocked smartbin/cmd/alert_config: requires admin role\");\n  return null;\n}\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Allowed: \" + sess.username });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 960,
+        "y": 420,
+        "wires": [
+            [
+                "0bd3264a4c8733ab"
+            ]
+        ]
+    },
+    {
+        "id": "fn_role_guard_lid",
+        "type": "function",
+        "z": "d96316fa303e562c",
+        "name": "role-guard (user/admin)",
+        "func": "const sessions = global.get(\"smartbin_sessions\") || {};\nconst sid = msg._client && msg._client.socketId;\nconst sess = sid ? sessions[sid] : null;\nif (!sess || !sess.authenticated) {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked: Login required\" });\n  node.warn(\"Blocked smartbin/cmd/lid: login required\");\n  return null;\n}\n// user được phép bấm OPEN; chỉ admin được bật/tắt AUTO_ON / AUTO_OFF\nif ((msg.payload === \"AUTO_ON\" || msg.payload === \"AUTO_OFF\") && sess.role !== \"admin\") {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked AUTO: Admin only\" });\n  node.warn(\"Blocked \" + msg.payload + \": requires admin role\");\n  return null;\n}\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Allowed (\" + sess.role + \"): \" + msg.payload });\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1110,
+        "y": 560,
+        "wires": [
+            [
+                "1fc6cc78402a241e"
+            ]
+        ]
+    },
+    {
         "id": "gchat_metrics",
         "type": "mqtt in",
         "z": "gchat_tab10",
@@ -1420,74 +1623,6 @@
         ]
     },
     {
-        "id": "306f7808914f452f",
-        "type": "global-config",
-        "env": [],
-        "modules": {
-            "@flowfuse/node-red-dashboard": "1.36.0"
-        }
-    },
-    {
-        "id": "smartbin_ds_tab",
-        "type": "tab",
-        "label": "AI-DS Python",
-        "disabled": false,
-        "info": "Chức năng 12. Chạy analytics/service.py để đọc ThingSpeak, hồi quy tuyến tính và phát hiện bất thường."
-    },
-    {
-        "id": "smartbin_ds_page",
-        "type": "ui-page",
-        "name": "Phân tích & dự đoán",
-        "ui": "4fa8eec6d19df188",
-        "path": "/analytics",
-        "icon": "chart-timeline-variant",
-        "layout": "grid",
-        "theme": "8360396082f90f8e",
-        "breakpoints": [
-            {
-                "name": "Default",
-                "px": "0",
-                "cols": "3"
-            },
-            {
-                "name": "Tablet",
-                "px": "576",
-                "cols": "6"
-            },
-            {
-                "name": "Small Desktop",
-                "px": "768",
-                "cols": "6"
-            },
-            {
-                "name": "Desktop",
-                "px": "1024",
-                "cols": "12"
-            }
-        ],
-        "tabs": [],
-        "order": 4,
-        "className": "",
-        "visible": true,
-        "disabled": false
-    },
-    {
-        "id": "smartbin_ds_group",
-        "type": "ui-group",
-        "name": "Dự đoán độ đầy",
-        "page": "smartbin_ds_page",
-        "width": "12",
-        "height": "1",
-        "order": 1,
-        "showTitle": false,
-        "className": "",
-        "visible": "true",
-        "disabled": "false",
-        "groupType": "default",
-        "keepLoaded": false,
-        "tab": ""
-    },
-    {
         "id": "smartbin_ds_ui",
         "type": "ui-template",
         "z": "smartbin_ds_tab",
@@ -1637,141 +1772,6 @@
         "wires": [
             [
                 "smartbin_ds_ui"
-            ]
-        ]
-    },
-    {
-        "id": "tab_email_alert",
-        "type": "tab",
-        "label": "email-alert",
-        "disabled": false,
-        "info": "Task 9: Cảnh báo qua Email (Gmail SMTP + App Password) khi thùng gần đầy/đầy hoặc bất thường khí gas/nhiệt độ/độ ẩm.",
-        "env": []
-    },
-    {
-        "id": "tab_auth_service",
-        "type": "tab",
-        "label": "auth-service",
-        "disabled": false,
-        "info": "Task 11: Đăng nhập, phân quyền RBAC (user/admin) và quản lý tài khoản dùng Supabase PostgreSQL.",
-        "env": []
-    },
-    {
-        "id": "ui_page_account",
-        "type": "ui-page",
-        "name": "Tài khoản & Quản trị",
-        "ui": "ad48681ad1f470df",
-        "path": "/account",
-        "icon": "account-lock",
-        "layout": "grid",
-        "theme": "8360396082f90f8e",
-        "breakpoints": [
-            {
-                "name": "Default",
-                "px": "0",
-                "cols": "3"
-            },
-            {
-                "name": "Tablet",
-                "px": "576",
-                "cols": "6"
-            },
-            {
-                "name": "Small Desktop",
-                "px": "768",
-                "cols": "6"
-            },
-            {
-                "name": "Desktop",
-                "px": "1024",
-                "cols": "12"
-            }
-        ],
-        "tabs": [],
-        "order": 3,
-        "className": "",
-        "visible": true,
-        "disabled": false
-    },
-    {
-        "id": "ui_group_account",
-        "type": "ui-group",
-        "name": "Đăng nhập & Quản trị",
-        "page": "ui_page_account",
-        "width": "12",
-        "height": "1",
-        "order": 1,
-        "showTitle": false,
-        "className": "",
-        "visible": "true",
-        "disabled": "false",
-        "groupType": "default",
-        "keepLoaded": false,
-        "tab": ""
-    },
-    {
-        "id": "link_out_metrics_to_email",
-        "type": "link out",
-        "z": "d96316fa303e562c",
-        "name": "to-email-alert-metrics",
-        "mode": "link",
-        "links": [
-            "link_in_metrics_email"
-        ],
-        "x": 565,
-        "y": 400,
-        "wires": []
-    },
-    {
-        "id": "link_out_alertcfg_to_email",
-        "type": "link out",
-        "z": "d96316fa303e562c",
-        "name": "to-email-alert-config",
-        "mode": "link",
-        "links": [
-            "link_in_alertcfg_email"
-        ],
-        "x": 845,
-        "y": 460,
-        "wires": []
-    },
-    {
-        "id": "fn_role_guard_alert",
-        "type": "function",
-        "z": "d96316fa303e562c",
-        "name": "role-guard (admin)",
-        "func": "const sessions = global.get(\"smartbin_sessions\") || {};\nconst sid = msg._client && msg._client.socketId;\nconst sess = sid ? sessions[sid] : null;\nif (!sess || !sess.authenticated || sess.role !== \"admin\") {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked: Admin only\" });\n  node.warn(\"Blocked smartbin/cmd/alert_config: requires admin role\");\n  return null;\n}\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Allowed: \" + sess.username });\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 960,
-        "y": 420,
-        "wires": [
-            [
-                "0bd3264a4c8733ab"
-            ]
-        ]
-    },
-    {
-        "id": "fn_role_guard_lid",
-        "type": "function",
-        "z": "d96316fa303e562c",
-        "name": "role-guard (user/admin)",
-        "func": "const sessions = global.get(\"smartbin_sessions\") || {};\nconst sid = msg._client && msg._client.socketId;\nconst sess = sid ? sessions[sid] : null;\nif (!sess || !sess.authenticated) {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked: Login required\" });\n  node.warn(\"Blocked smartbin/cmd/lid: login required\");\n  return null;\n}\n// user được phép bấm OPEN; chỉ admin được bật/tắt AUTO_ON / AUTO_OFF\nif ((msg.payload === \"AUTO_ON\" || msg.payload === \"AUTO_OFF\") && sess.role !== \"admin\") {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Blocked AUTO: Admin only\" });\n  node.warn(\"Blocked \" + msg.payload + \": requires admin role\");\n  return null;\n}\nnode.status({ fill: \"green\", shape: \"dot\", text: \"Allowed (\" + sess.role + \"): \" + msg.payload });\nreturn msg;",
-        "outputs": 1,
-        "timeout": 0,
-        "noerr": 0,
-        "initialize": "",
-        "finalize": "",
-        "libs": [],
-        "x": 1110,
-        "y": 560,
-        "wires": [
-            [
-                "1fc6cc78402a241e"
             ]
         ]
     },
@@ -1986,7 +1986,7 @@
         "func": "// === CẤU HÌNH SUPABASE & JWT SECRET ===\n// Lấy Project URL và service_role key tại Supabase -> Project Settings -> API\nconst cfg = {\n  url: \"https://dwqqgeoakgbyqtzldppv.supabase.co\",\n  serviceRoleKey: \"YOUR_SUPABASE_SERVICE_ROLE_KEY\",\n  jwtSecret: \"smartbin-n16-change-this-secret-2026\"\n};\nglobal.set(\"smartbin_supabase_config\", cfg);\nif (!global.get(\"smartbin_sessions\")) global.set(\"smartbin_sessions\", {});\n\nif (cfg.url.includes(\"YOUR_PROJECT_REF\")) {\n  node.status({ fill: \"yellow\", shape: \"ring\", text: \"Chưa điền Supabase URL/Key\" });\n  return null;\n}\n\n// Đồng bộ danh sách email nhận cảnh báo từ Supabase sang Task 9\ntry {\n  const baseUrl = cfg.url.replace(/\\/$/, \"\");\n  const urlObj = new URL(baseUrl + \"/rest/v1/users?select=email&receive_alerts=eq.true&is_active=eq.true\");\n  const res = await new Promise((resolve, reject) => {\n    const req = https.request({\n      hostname: urlObj.hostname,\n      port: urlObj.port || 443,\n      path: urlObj.pathname + urlObj.search,\n      method: \"GET\",\n      headers: {\n        \"apikey\": cfg.serviceRoleKey,\n        \"Authorization\": \"Bearer \" + cfg.serviceRoleKey\n      }\n    }, (r) => {\n      let text = \"\";\n      r.on(\"data\", chunk => { text += chunk; });\n      r.on(\"end\", () => {\n        let data = null;\n        try { data = text ? JSON.parse(text) : null; } catch (e) { data = text; }\n        resolve({ ok: r.statusCode >= 200 && r.statusCode < 300, status: r.statusCode, data });\n      });\n    });\n    req.on(\"error\", reject);\n    req.end();\n  });\n  if (res.ok) {\n    const rows = res.data;\n    const emails = Array.isArray(rows) ? rows.map(r => r.email).filter(Boolean) : [];\n    global.set(\"smartbin_alert_recipients\", emails);\n    node.status({ fill: \"green\", shape: \"dot\", text: \"Supabase OK (\" + emails.length + \" alert emails)\" });\n  } else {\n    node.status({ fill: \"red\", shape: \"ring\", text: \"Supabase HTTP \" + res.status });\n  }\n} catch (e) {\n  node.status({ fill: \"red\", shape: \"ring\", text: \"Supabase error\" });\n}\nreturn null;",
         "outputs": 0,
         "timeout": 0,
-        "noerr": 1,
+        "noerr": 2,
         "initialize": "",
         "finalize": "",
         "libs": [
