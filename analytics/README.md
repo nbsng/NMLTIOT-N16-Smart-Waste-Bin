@@ -54,9 +54,9 @@ Giữ cửa sổ này mở. Các biến môi trường được đặt cho riên
 
 Tệp import tham chiếu cấu hình Dashboard có sẵn của repo. Nếu page báo thiếu cấu hình, chọn Dashboard đang dùng trong node page `Phân tích & dự đoán`.
 
-Mở [Dashboard phân tích](http://localhost:1880/dashboard/analytics). Flow tự gọi Python mỗi 60 giây. Nút Cập nhật phân tích gọi thủ công. Dịch vụ Python cache kết quả tối đa 15 giây. Node-RED gọi `GET http://127.0.0.1:5001/predict?hours=24`.
+Mở [Dashboard phân tích](http://localhost:1880/dashboard/analytics). Flow tự gọi Python mỗi 60 giây. Bấm **Cập nhật** để xem lại kết quả ngay. Dịch vụ Python cache kết quả tối đa 15 giây. Node-RED gọi `GET http://127.0.0.1:5001/predict?hours=24`.
 
-Trang hiển thị lần đo gần nhất, tốc độ tăng, giờ dự kiến đầy, số mẫu huấn luyện, R², MAE, các lần giảm mạnh và bảng điểm bất thường. JavaScript định dạng thời gian theo `Asia/Ho_Chi_Minh`.
+Dashboard hiển thị độ đầy và giờ đo gần nhất, thời điểm dự kiến đầy và số lần độ đầy thay đổi bất thường trong 24 giờ. Giờ hiển thị theo múi giờ Việt Nam. Các chỉ số kỹ thuật chỉ có trong kết quả JSON.
 
 ## 4. Cách tính để trình bày khi vấn đáp
 
@@ -68,7 +68,7 @@ Mức giảm từ 20 điểm phần trăm được xem là một ranh giới chu
 
 ### Dự đoán
 
-Hồi quy tuyến tính khớp quan hệ độ đầy và thời gian. Nếu hệ số tăng là a điểm phần trăm/phút, tốc độ trên Dashboard là 60 × a.
+Hồi quy tuyến tính khớp quan hệ độ đầy và thời gian. Nếu hệ số tăng là a điểm phần trăm/phút, tốc độ theo giờ trong kết quả JSON là 60 × a.
 
 ```text
 Xu hướng độ đầy = a × thời gian + b
@@ -88,11 +88,11 @@ Các ngưỡng phục vụ demo được khai báo ở đầu `service.py`.
 | Mức độ khớp | R² từ 0,6 |
 | Khoảng dự đoán | Trong vòng 12 giờ |
 
-Khi đủ mẫu hồi quy, tốc độ tăng và các chỉ số mô hình vẫn được hiển thị nếu mẫu mới nhất bị đánh dấu bất thường; thời điểm đầy được tạm giữ lại. R² đo mức độ khớp với tập dữ liệu đang dùng. Khi có từ 10 mẫu, một mô hình riêng học 80% mẫu đầu theo thời gian và dự đoán phần còn lại để tính MAE, đơn vị điểm phần trăm. Mô hình xuất dự đoán được khớp trên toàn bộ tập huấn luyện hợp lệ.
+Khi đủ mẫu hồi quy, tốc độ tăng và các chỉ số mô hình vẫn có trong kết quả JSON nếu mẫu mới nhất bị đánh dấu bất thường. Khi đó hệ thống tạm dừng dự đoán thời điểm đầy. R² đo mức độ khớp với tập dữ liệu đang dùng. Khi có từ 10 mẫu, một mô hình riêng học 80% mẫu đầu theo thời gian và dự đoán phần còn lại để tính MAE, đơn vị điểm phần trăm. Mô hình xuất dự đoán được khớp trên toàn bộ tập huấn luyện hợp lệ.
 
 ### Bất thường
 
-Isolation Forest dùng chênh lệch độ đầy, tốc độ biến thiên và độ lệch trung vị trượt 5 mẫu trong cùng chu kỳ. Cần tối thiểu 20 mẫu đặc trưng hợp lệ. Điểm được hiển thị khi vừa bị mô hình đánh dấu, vừa có chênh lệch so với mẫu trước từ 10 điểm phần trăm. Độ lệch trung vị vẫn là đặc trưng đầu vào; mẫu giữ nguyên ở mức mới được giữ lại cho hồi quy.
+Isolation Forest dùng chênh lệch độ đầy, tốc độ biến thiên và độ lệch trung vị trượt 5 mẫu trong cùng chu kỳ. Cần tối thiểu 20 mẫu đặc trưng hợp lệ. Một lần bất thường được tính khi vừa bị mô hình đánh dấu, vừa có chênh lệch so với mẫu trước từ 10 điểm phần trăm. Độ lệch trung vị vẫn là đặc trưng đầu vào; mẫu giữ nguyên ở mức mới được giữ lại cho hồi quy.
 
 Các lần giảm mạnh tại ranh giới chu kỳ được ghi riêng. Điểm bất thường cần được đối chiếu với tình huống sử dụng, vì việc thêm nhiều rác cũng có thể tạo bước tăng lớn.
 
@@ -132,7 +132,7 @@ Bộ kiểm thử dùng dữ liệu tổng hợp trong bộ nhớ để kiểm t
 - HTTP 502 → kiểm tra ThingSpeak Channel ID, Read API Key, Internet và field3.
 - Chưa đủ dữ liệu → cần từ 5 mẫu qua 5 phút trong chu kỳ gần nhất.
 - Dữ liệu cũ → kiểm tra Wokwi gửi MQTT và Node-RED ghi ThingSpeak.
-- Chưa có thời điểm đầy → kiểm tra xu hướng tăng, số mẫu và R² trên Dashboard.
+- Chưa có thời điểm đầy → kiểm tra xu hướng tăng, số mẫu và R² trong [kết quả JSON](http://127.0.0.1:5001/predict?hours=24).
 - Chưa chạy Isolation Forest → cần thêm mẫu đặc trưng hợp lệ.
 
 Bản triển khai cần được đánh giá thêm trên dữ liệu thu gom thực tế dài hạn. Nhóm có thể điều chỉnh ngưỡng sau khi đo chất lượng dự đoán trên dữ liệu thực.
