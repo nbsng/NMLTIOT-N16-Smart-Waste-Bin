@@ -10,8 +10,8 @@ Tài liệu cầm tay ghi rõ **từng lệnh và thao tác** để khởi chạ
 
 1. Đảm bảo **Mosquitto** đang chạy ở cổng `1883`.
 2. Mở terminal 1 chạy **`ngrok tcp 1883`** → lấy `host` và `port`.
-3. Mở terminal 2 chạy **`node-red .\flows.json`** → mở Dashboard `http://127.0.0.1:1880/dashboard`.
-4. (Chỉ làm 1 lần) Điền key **ThingSpeak** vào 2 node trong Node-RED → bấm **Deploy**.
+3. Cấu hình .env một lần theo bước 3.
+4. Mở terminal 2 ở thư mục dự án và chạy `npm start`.
 5. Cập nhật `MQTT_SERVER` & `MQTT_PORT` trên **Wokwi** → bấm **Start Simulation**.
 
 ---
@@ -92,10 +92,30 @@ Lấy `host` và `port` từ dòng `tcp://<host>:<port>` mà Pinggy trả về r
 
 ## Bước 3: Chạy Node-RED & mở Dashboard
 
-Mở PowerShell tại thư mục repo (`c:\Users\Louis\Nextcloud\HKVII\IOT\final_project\repo`) và chạy:
+Cài thư viện lần đầu bằng `npm ci` trong thư mục dự án.
+
+Lần đầu chạy trong thư mục dự án, tạo file cấu hình cá nhân nếu chưa có.
+
 ```powershell
-node-red .\flows.json
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
 ```
+
+Điền giá trị sau dấu bằng, lưu file rồi đóng Notepad.
+
+- `GEMINI_API_KEY` dùng cho chatbot. Để nguyên `GEMINI_MODEL` nếu dùng model mặc định.
+- `THINGSPEAK_CHANNEL_ID`, `THINGSPEAK_READ_API_KEY` và `THINGSPEAK_WRITE_API_KEY` dùng cho lịch sử, biểu đồ và ghi số đo. Kênh công khai có thể bỏ trống khóa đọc.
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` và `JWT_SECRET` dùng cho đăng nhập và quản trị. Tạo JWT_SECRET riêng một lần bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` rồi lưu kết quả vào .env.
+
+Mỗi lần khởi động, chạy trong thư mục dự án.
+
+```powershell
+npm start
+```
+
+Lệnh này tự nạp .env vào tiến trình Node-RED và chạy flows.json của dự án. Biến đã đặt trong PowerShell được ưu tiên. Khi sửa .env, dừng bằng Ctrl+C rồi chạy lại npm start. Giữ .env trên máy cá nhân. Python chạy ở cửa sổ khác vẫn dùng cấu hình trong analytics/README.md.
+
+Mở [Chatbot](http://localhost:1880/dashboard/chatbot-gemini) để kiểm tra.
 
 Sau khi log hiện `Started flows` và `Connected to broker: smart_subscriber@mqtt://localhost:1883`:
 - **Node-RED Editor:** http://127.0.0.1:1880/
@@ -122,19 +142,9 @@ Sau khi log hiện `Started flows` và `Connected to broker: smart_subscriber@mq
    - **Field 4:** `gas` (Khí gas, ADC)
 3. Bấm **Save Channel** → vào tab **API Keys** copy 3 mã: **Channel ID**, **Write API Key**, **Read API Key**.
 
-### 4.2. Trên Node-RED Editor (`http://127.0.0.1:1880/`)
-1. Nhấp đúp node **`parse-telemetry`** → dán **Write API Key**:
-   ```js
-   const writeApiKey = "DAN_WRITE_API_KEY_CUA_BAN";
-   ```
-   → bấm **Done**.
-2. Nhấp đúp node **`api-call-setup`** → dán **Channel ID** và **Read API Key**:
-   ```js
-   const CHANNEL_ID = "DAN_CHANNEL_ID_CUA_BAN";
-   const READ_API_KEY = "DAN_READ_API_KEY_CUA_BAN"; // để "" nếu Channel là Public
-   ```
-   → bấm **Done**.
-3. Bấm nút **Deploy** (màu đỏ, góc trên bên phải).
+### 4.2. Cấu hình ThingSpeak
+
+Điền các biến ThingSpeak trong .env như bước 3 rồi khởi động lại Node-RED.
 
 ---
 
@@ -190,9 +200,8 @@ Sau khi log hiện `Started flows` và `Connected to broker: smart_subscriber@mq
 3. Lấy 2 thông số trong **Project Settings**:
    - **Project URL (`https://xxxx.supabase.co`):** ở mục **Project Settings → Data API**
    - **`service_role` / `Secret key`:** ở mục **Project Settings → API Keys** (tab *Legacy anon, service_role API keys* hoặc *Secret key*)
-4. Mở Node-RED Editor → chọn tab **`auth-service`** → nhấp đúp node **`supabase-auth-settings`**:
-   - Điền `url`, `serviceRoleKey` *(lưu ý: `serviceRoleKey` đã được ẩn thành `YOUR_SUPABASE_SERVICE_ROLE_KEY` trong `flows.json` để tránh lộ secret trên GitHub — hãy dán key thật lấy từ Supabase hoặc từ trưởng nhóm)* và đổi `jwtSecret` thành chuỗi bí mật của bạn → bấm **Done**.
-5. Bấm **Deploy** → mở **`http://127.0.0.1:1880/dashboard/account`** để đăng nhập và quản lý tài khoản:
+4. Lưu URL, service role key và khóa ký JWT vào các biến `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` trong .env rồi khởi động lại bằng `npm start`.
+5. Mở **`http://127.0.0.1:1880/dashboard/account`** để đăng nhập và quản lý tài khoản:
    - **`user`:** Xem Dashboard/Biểu đồ và bấm **Mở nắp thùng thủ công (`OPEN`)**.
    - **`admin`:** Toàn quyền, bao gồm bật/tắt **Tự động (`AUTO_ON/OFF`)**, cài đặt ngưỡng cảnh báo (`alert-configure-panel`), và tạo/khóa/xóa tài khoản + chọn email nhận cảnh báo (tự đồng bộ sang Task 9).
 
@@ -206,7 +215,7 @@ Sau khi log hiện `Started flows` và `Connected to broker: smart_subscriber@mq
 | Wokwi không nối được MQTT | Sai `MQTT_SERVER`/`MQTT_PORT` hoặc ngrok đã đổi port | Kiểm tra lại cửa sổ `ngrok tcp 1883` và cập nhật lại code Wokwi |
 | Dashboard báo **Not connected** | Không nhận được `smartbin/telemetry/state` quá 15 giây | Kiểm tra Wokwi đang chạy và đang publish `smartbin/telemetry/state` |
 | Node-RED báo `Failed to parse JSON string` khi test tay | PowerShell 5.1 làm mất dấu `"` khi dùng `-m` | Pipe JSON qua `-s` như hướng dẫn ở Bước 1 |
-| Biểu đồ lịch sử trống khi bấm **Áp dụng** | Chưa điền `CHANNEL_ID`/`READ_API_KEY` hoặc chưa có dữ liệu trên ThingSpeak | Kiểm tra lại node `api-call-setup`, `parse-telemetry` và bấm **Deploy** (lưu ý ThingSpeak free nhận tối đa 1 bản ghi mỗi 15 giây) |
+| Biểu đồ lịch sử trống | Thiếu dữ liệu hoặc sai kênh | Kiểm tra cấu hình ThingSpeak trong .env rồi khởi động lại Node-RED |
 | Cảnh báo credentials khi mở Node-RED | `flows_cred.json` mã hóa bằng key máy khác | Bấm **Deploy** trong Editor để Node-RED tạo lại bằng key máy bạn |
 | Gửi mail báo `Error: No recipients defined` (`EENVELOPE`) | Ô **`To`** trong node `gmail-smtp-email` bị điền chữ nên `msg.to` không ghi đè được | Mở node `gmail-smtp-email`, **xóa trắng ô `To`**, bấm **Done → Deploy** |
 | Đăng nhập báo `Lỗi máy chủ: fetch is not defined` | Sandbox Function node của Node-RED không expose global `fetch` | Đã khắc phục trong `flows.json` bằng module `https` của Node.js; hãy khởi động lại Node-RED |

@@ -57,25 +57,33 @@ Nếu ngrok chưa có trong PATH, dùng đường dẫn đầy đủ đến `ngr
 
 ### 4. Khởi động Node-RED cùng cấu hình riêng
 
-Mở PowerShell thứ ba trong thư mục repo. Nhập từng lệnh và điền giá trị khi được hỏi.
+Lần đầu chạy trong thư mục dự án, tạo file cấu hình cá nhân nếu chưa có.
 
 ```powershell
-$env:GEMINI_API_KEY = Read-Host "Gemini API key"
-$env:GEMINI_MODEL = "gemini-3.5-flash-lite"
-$env:THINGSPEAK_CHANNEL_ID = Read-Host "ThingSpeak Channel ID"
-$env:THINGSPEAK_READ_API_KEY = Read-Host "ThingSpeak Read API Key, Enter neu kenh public"
-$env:THINGSPEAK_WRITE_API_KEY = Read-Host "ThingSpeak Write API Key"
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+notepad .env
+```
+
+Điền giá trị sau dấu bằng, lưu file rồi đóng Notepad.
+
+- `GEMINI_API_KEY` dùng cho chatbot. Để nguyên `GEMINI_MODEL` nếu dùng model mặc định.
+- `THINGSPEAK_CHANNEL_ID`, `THINGSPEAK_READ_API_KEY` và `THINGSPEAK_WRITE_API_KEY` dùng cho lịch sử, biểu đồ và ghi số đo. Kênh công khai có thể bỏ trống khóa đọc.
+- `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` và `JWT_SECRET` dùng cho đăng nhập và quản trị. Tạo JWT_SECRET riêng một lần bằng `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"` rồi lưu kết quả vào .env.
+
+Mỗi lần khởi động, chạy trong thư mục dự án.
+
+```powershell
 npm start
 ```
 
-`npm start` nạp `flows.json` và thư viện trong chính thư mục repo bằng `node-red --userDir . flows.json`. Đợi thông báo `Server now running` rồi mở Editor, kiểm tra các node MQTT báo `connected`. Các trang Dashboard có sẵn từ flow trong repo.
+Lệnh này tự nạp .env vào tiến trình Node-RED và chạy flows.json của dự án. Biến đã đặt trong PowerShell được ưu tiên. Khi sửa .env, dừng bằng Ctrl+C rồi chạy lại npm start. Giữ .env trên máy cá nhân. Python chạy ở cửa sổ khác vẫn dùng cấu hình trong analytics/README.md.
 
 - [Node-RED Editor](http://localhost:1880/)
 - [Trang chủ](http://localhost:1880/dashboard/home)
 - [Lịch sử cảm biến](http://localhost:1880/dashboard/chart)
 - [Chatbot Gemini](http://localhost:1880/dashboard/chatbot-gemini)
 
-Biến môi trường có hiệu lực trong cửa sổ PowerShell đã nhập. Khi đổi biến, dừng Node-RED bằng Ctrl+C để quay về dấu nhắc `PS ...>`, nhập lại cấu hình rồi chạy `npm start`. Cấu hình ThingSpeak được dùng chung cho ghi số đo, biểu đồ và chatbot.
+Trong chatbot, nhấn Enter để gửi hoặc Shift+Enter để xuống dòng. Chọn 1, 6 hoặc 24 giờ để thay đổi khoảng lịch sử.
 
 Node-RED kết nối broker `localhost:1883`. Mỗi người dùng ngrok trên máy mình và giữ các topic `smartbin/...` khớp với firmware.
 
@@ -303,7 +311,7 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 
 ## 8. Bước 6 — Cấu hình Email cảnh báo (Brevo SMTP — Task 9)
 
-*(Yêu cầu đã cài `node-red-node-email` trong `$HOME\.node-red`: `npm install node-red-node-email`)*
+Gói `node-red-node-email` đã có trong package.json và được cài bằng `npm ci`.
 
 1. Đăng nhập [app.brevo.com](https://app.brevo.com):
    * Vào **SMTP & API → tab SMTP** → bấm **Generate a new SMTP key** để lấy **Login** và **SMTP Key**.
@@ -332,9 +340,8 @@ const int   MQTT_PORT   = 12345;              // Thay bằng port TCP từ ngrok
 3. Vào **Project Settings → API** copy 2 thông số:
    * **Project URL** (`https://xxxx.supabase.co`)
    * **`service_role` secret key**
-4. Mở Node-RED Editor → chọn tab **`auth-service`** → nhấp đúp node **`supabase-auth-settings`**:
-   * Điền `url`, `serviceRoleKey` và đổi `jwtSecret` thành chuỗi bí mật của bạn → bấm **Done**.
-5. Bấm **Deploy** → mở **`http://127.0.0.1:1880/dashboard/account`** để đăng nhập và quản lý tài khoản:
+4. Lưu URL, service role key và khóa ký JWT vào các biến `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` trong .env rồi khởi động lại bằng `npm start`.
+5. Mở **`http://127.0.0.1:1880/dashboard/account`** để đăng nhập và quản lý tài khoản:
    * **`user`:** Xem Dashboard/Biểu đồ và bấm **Mở nắp thùng thủ công (`OPEN`)**.
    * **`admin`:** Toàn quyền, bao gồm bật/tắt **Tự động (`AUTO_ON/OFF`)**, cài đặt ngưỡng cảnh báo (`alert-configure-panel`), và tạo/khóa/xóa tài khoản + chọn email nhận cảnh báo (tự đồng bộ sang Task 9).
 

@@ -3,7 +3,9 @@
     "description": "Smart Waste Bin dashboard, Gemini chatbot and Python fill-level analytics",
     "version": "0.0.1",
     "dependencies": {
-        "@flowfuse/node-red-dashboard": "1.36.0"
+        "@flowfuse/node-red-dashboard": "1.36.0",
+        "dotenv-cli": "^11.1.0",
+        "node-red-node-email": "^5.4.0"
     },
     "node-red": {
         "settings": {
@@ -12,6 +14,6 @@
         }
     },
     "scripts": {
-        "start": "node-red --userDir . flows.json"
+        "start": "dotenv --no-expand -e .env -- node-red --userDir . flows.json"
     }
 }
