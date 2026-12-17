@@ -326,24 +326,23 @@ Gói `node-red-node-email` đã có trong package.json và được cài bằng 
    * Nhấp đúp node **`email-settings (Brevo)`**:
      * Đổi `senderEmail` thành email đã xác thực trên Brevo.
      * Đổi `defaultRecipients` thành email nhận cảnh báo mặc định.
-     * *(Khi demo có thể giảm `cooldownSeconds` từ `300` xuống `30` để test nhanh)* → bấm **Done**.
-3. Bấm **Deploy**. Khi thùng gần đầy/đầy hoặc khí gas vượt ngưỡng, Node-RED sẽ tự gửi email cảnh báo (có chống spam theo `cooldownSeconds` và hysteresis).
+     * *(Khi demo có thể giảm `cooldownSeconds` từ `300` xuống `30` và `globalMinIntervalSeconds` từ `60` xuống `15` để test nhanh)* → bấm **Done**.
+3. Bấm **Deploy**. Khi thùng gần đầy/đầy hoặc khí gas vượt ngưỡng, Node-RED sẽ tự động gửi email cảnh báo cho **tất cả user** đã đăng ký trong Supabase (có chống spam đa tầng theo `cooldownSeconds`, `globalMinIntervalSeconds`, `maxEmailsPerHour` và hysteresis).
 
 ---
 
-## 9. Bước 7 — Cấu hình Đăng nhập & Phân quyền (Supabase — Task 11)
+## 9. Bước 7 — Cấu hình Đăng nhập & Đăng ký (Supabase — Task 11)
 
 1. Vào [supabase.com](https://supabase.com) → tạo hoặc mở Project của bạn.
-2. Vào **SQL Editor → New query** → copy toàn bộ nội dung file [supabase_schema.sql](./supabase_schema.sql) → bấm **Run** để tạo bảng `users` (bật RLS) và 2 tài khoản mẫu:
-   * `admin` / `admin123` (quyền `admin`)
+2. Vào **SQL Editor → New query** → copy toàn bộ nội dung file [supabase_schema.sql](./supabase_schema.sql) → bấm **Run** để tạo bảng `users` (bật RLS, chỉ có 1 quyền duy nhất là `user`) và 1 tài khoản mẫu:
    * `user` / `user123` (quyền `user`)
 3. Vào **Project Settings → API** copy 2 thông số:
    * **Project URL** (`https://xxxx.supabase.co`)
    * **`service_role` secret key**
-4. Lưu URL, service role key và khóa ký JWT vào các biến `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` trong .env rồi khởi động lại bằng `npm start`.
-5. Mở **`http://127.0.0.1:1880/dashboard/account`** để đăng nhập và quản lý tài khoản:
-   * **`user`:** Xem Dashboard/Biểu đồ và bấm **Mở nắp thùng thủ công (`OPEN`)**.
-   * **`admin`:** Toàn quyền, bao gồm bật/tắt **Tự động (`AUTO_ON/OFF`)**, cài đặt ngưỡng cảnh báo (`alert-configure-panel`), và tạo/khóa/xóa tài khoản + chọn email nhận cảnh báo (tự đồng bộ sang Task 9).
+4. Lưu URL, service role key và khóa ký JWT vào các biến `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `JWT_SECRET` trong `.env` rồi khởi động lại bằng `npm start`.
+5. Mở bất kỳ trang Dashboard nào (ví dụ `http://127.0.0.1:1880/dashboard/home`):
+   * Nếu chưa đăng nhập, hệ thống sẽ chỉ hiển thị **Form Đăng nhập** (chặn toàn bộ trang thông số cảm biến, biểu đồ và chatbot).
+   * Bấm **Đăng ký ngay** ngay trong form để tạo tài khoản mới (không cần xác thực email); tài khoản mới tự động đăng nhập và được thêm vào danh sách nhận email cảnh báo.
 
 ---
 
